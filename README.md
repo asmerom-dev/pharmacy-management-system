@@ -1,121 +1,290 @@
-# 💊 Pharmacy Management System
+# 💊 Eyerus Pharmacy Management System
 
-A web application built for pharmacy owners to manage drug inventory, record sales, and track daily business performance.
+[![Node.js](https://img.shields.io/badge/Node.js-18+-green.svg)](https://nodejs.org)
+[![React](https://img.shields.io/badge/React-18-blue.svg)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-5-purple.svg)](https://vitejs.dev)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14+-336791.svg)](https://www.postgresql.org)
+[![JWT](https://img.shields.io/badge/Auth-JWT-black.svg)](https://jwt.io)
+[![License](https://img.shields.io/badge/License-MIT-brightgreen.svg)](#)
 
-## Features
+A full-stack, **multi-tenant** web application designed for pharmacy owners and pharmacists to seamlessly manage prescription drugs, track inventory stock levels, record sales transactions with digital receipts, and visualize daily business performance analytics.
 
-- **📊 Dashboard** — Overview stats (total drugs, out of stock, today's sales & revenue) with a bar chart showing top-selling drugs
-- **💊 All Drugs** — View all medications and their stock status (In Stock / Low Stock / Out of Stock), add new drugs, search and delete
-- **🛒 Sell Drug** — Record sales by selecting a drug and quantity. Stock is automatically decreased
-- **📅 Daily Sales** — View today's sales data (drug name, quantity, time) by clicking the "Daily Data" button
+> 📄 **Included Full Documentation:** Check [DOCUMENTATION.md](DOCUMENTATION.md) or download the generated [Eyerus-Pharmacy-Documentation.pdf](Eyerus-Pharmacy-Documentation.pdf) for the comprehensive 12-page technical guide and user manual.
 
-## Tech Stack
+---
 
-| Layer      | Technology          |
-|------------|---------------------|
-| Frontend   | React + Vite        |
-| Styling    | CSS (custom)        |
-| Charts     | Recharts            |
-| Backend    | Node.js + Express   |
-| Database   | PostgreSQL          |
+## 🌟 Key Features
 
-## Setup Instructions
+### 🔐 1. Multi-Tenant Architecture & Authentication
+- **Secure Access:** JWT (JSON Web Tokens) with 30-day persistence and `bcryptjs` password encryption.
+- **Tenant Isolation:** Every pharmacy owner has an isolated workspace. No owner can see, edit, or delete another pharmacy's medications, sales data, or customer receipts.
+- **Role-Based Profiles:** Customizable pharmacy name and pharmacist profile details.
 
-### 1. Database Setup
+### 📊 2. Interactive Analytics Dashboard
+- **Key Metrics Cards:** Total active medicines, low-stock warnings, out-of-stock alerts, today's sales count, and today's gross revenue.
+- **7-Day Revenue Trend Chart:** Interactive area/bar visualization powered by Recharts.
+- **Top-Selling Medications:** Ranked list of high-velocity pharmaceuticals to streamline re-ordering.
 
-Make sure PostgreSQL is installed and running, then:
+### 💊 3. Medication Inventory Management
+- **Full Drug Catalog:** Search by drug name or filter by category (Antibiotics, Gastric, Pain Relief, Diabetes, etc.).
+- **Live Stock Badges:** Dynamic color-coded inventory tags (`In Stock`, `Low Stock (< 20)`, `Out of Stock (0)`).
+- **Expiry Tracking:** Automatic expiry date alerts for timely stock replenishment.
+- **Batch Add / Edit / Delete:** Fast modal-based modals for adding new stock batches or adjusting prices.
 
+### 🛒 4. Point-of-Sale (POS) & Cart Selling
+- **Single & Multi-Item Cart Sales:** Add multiple items to a cart, adjust quantities, review order total, and process transactions in a single atomic database operation.
+- **Instant Stock Deduction:** Drug inventory is automatically decreased upon checkout with transactional safety.
+- **Digital Receipts:** Generate printable receipts, or share instantly with customers via WhatsApp or Telegram.
+
+### 📅 5. Daily Sales & Financial Reporting
+- **Granular Sales History:** Timestamped ledger detailing medication name, unit price, quantity sold, total amount, and time.
+- **Time Window Filters:** Switch views between Today, Yesterday, Weekly, and Monthly business revenue.
+
+### ⚙️ 6. Settings & Mobile Optimization
+- **Profile Customization:** Modify pharmacy name, manager details, and update login credentials safely.
+- **Mobile-Responsive UI:** Dedicated bottom navigation bar and mobile layout for smartphone and tablet operation.
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology | Details |
+|---|---|---|
+| **Frontend** | React 18 + Vite | Single Page Application (SPA), Context API |
+| **Styling** | Custom Responsive CSS | CSS variables, desktop sidebar & mobile bottom bar |
+| **Data Viz** | Recharts | Revenue trends and top drug charts |
+| **Icons** | Lucide React | Modern medical & UI iconography |
+| **Routing** | React Router DOM v6 | Protected routes, authentication guard |
+| **Backend** | Node.js + Express | RESTful API with modular routing & error handling |
+| **Security** | JWT + bcryptjs | Bearer token authorization middleware |
+| **Database** | PostgreSQL | Relational schema with foreign keys and cascading |
+
+---
+
+## 📐 System Architecture
+
+```
+┌────────────────────────────────────────────────────────┐
+│                     Client Browser                     │
+│               React 18 + Vite (Port 3000)              │
+│                                                        │
+│  [AuthContext] ──> [Protected Routes] ──> [App Views]  │
+└──────────────────────────┬─────────────────────────────┘
+                           │  HTTPS / REST API (JSON)
+                           │  Bearer Authorization Token
+┌──────────────────────────▼─────────────────────────────┐
+│                   Express.js Backend                   │
+│                       (Port 5000)                      │
+│                                                        │
+│  ├── /api/auth   →  authRoutes.js                      │
+│  ├── /api/drugs  →  drugRoutes.js  (authMiddleware)    │
+│  └── /api/sales  →  saleRoutes.js  (authMiddleware)    │
+└──────────────────────────┬─────────────────────────────┘
+                           │  pg Pool (SQL Queries)
+┌──────────────────────────▼─────────────────────────────┐
+│                  PostgreSQL Database                   │
+│                                                        │
+│  ├── users (id, username, password_hash, pharmacy)    │
+│  ├── drugs (id, name, category, price, stock, owner_id)│
+│  └── sales (id, drug_id, quantity, total_price, ...)   │
+└────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 🗄️ Database Schema
+
+```sql
+-- 1. Users Table (Tenant Owner)
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    pharmacy_name VARCHAR(200),
+    pharmacist_name VARCHAR(200),
+    role VARCHAR(50) DEFAULT 'owner',
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- 2. Drugs Table (Multi-Tenant Inventory)
+CREATE TABLE drugs (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    category VARCHAR(100) NOT NULL,
+    price DECIMAL(10, 2) NOT NULL,
+    stock INTEGER NOT NULL DEFAULT 0,
+    expiry_date DATE DEFAULT (CURRENT_DATE + INTERVAL '1 year'),
+    owner_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- 3. Sales Table
+CREATE TABLE sales (
+    id SERIAL PRIMARY KEY,
+    drug_id INTEGER REFERENCES drugs(id) ON DELETE CASCADE,
+    quantity INTEGER NOT NULL,
+    unit_price DECIMAL(10, 2) NOT NULL,
+    total_price DECIMAL(10, 2) NOT NULL,
+    owner_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    sale_date TIMESTAMP DEFAULT NOW()
+);
+```
+
+---
+
+## 🔌 API Endpoints Reference
+
+All endpoints except `/api/auth/login` and `/api/auth/register` require the `Authorization: Bearer <token>` header.
+
+### Authentication (`/api/auth`)
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/auth/register` | Register a new pharmacy owner account |
+| `POST` | `/api/auth/login` | Authenticate owner and receive JWT token |
+| `GET` | `/api/auth/profile` | Fetch authenticated owner profile information |
+| `PUT` | `/api/auth/change-password` | Safely change owner password |
+
+### Drug Inventory (`/api/drugs`)
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/drugs` | Get all medications for authenticated pharmacy |
+| `POST` | `/api/drugs` | Add a new drug with category, price, stock, expiry |
+| `PUT` | `/api/drugs/:id` | Update medication details or stock level |
+| `DELETE` | `/api/drugs/:id` | Remove a drug from inventory |
+| `GET` | `/api/drugs/stats/dashboard` | Get dashboard stats (counts, revenue, low stock) |
+
+### Sales & POS (`/api/sales`)
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/sales` | Record a single sale & decrement inventory |
+| `POST` | `/api/sales/batch` | Record a multi-drug cart transaction atomically |
+| `GET` | `/api/sales/daily` | Get today's detailed sales history |
+| `GET` | `/api/sales/top` | Retrieve top-selling medications for charts |
+
+---
+
+## 🚀 Quick Start Guide
+
+### 1. Prerequisites
+- **Node.js** (v18 or newer)
+- **PostgreSQL** (v14 or newer)
+- **npm** or **yarn**
+
+### 2. Database Setup
+Ensure PostgreSQL is running locally, then initialize the database:
 ```bash
-# Create the database
+# Connect to PostgreSQL
 psql -U postgres
+
+# Create the database
 CREATE DATABASE pharmacy_db;
 \q
 
-# Run the setup SQL file to create tables and sample data
+# Import schema and seed initial sample data
 psql -U postgres -d pharmacy_db -f database.sql
 ```
 
-### 2. Backend Setup
+> **Default Demo Account:**
+> - **Username:** `admin`
+> - **Password:** `eyerus1234`
+> - **Pharmacy:** Eyerus Pharmacy
 
+### 3. Backend Setup
 ```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file in the `backend/` directory (you can copy `.env.example`):
-```bash
-cp .env.example .env
-```
-
-Update `.env` with your PostgreSQL credentials:
+Create a `.env` file in `backend/` (or duplicate `.env.example`):
 ```env
 PORT=5000
 DB_USER=postgres
 DB_HOST=localhost
 DB_NAME=pharmacy_db
-DB_PASSWORD=your_password
+DB_PASSWORD=your_postgres_password
 DB_PORT=5432
+JWT_SECRET=your_jwt_secret_key_here
 ```
 
 Start the backend server:
 ```bash
 npm start
+# Server runs on http://localhost:5000
 ```
 
-The backend runs at `http://localhost:5000`
-
-### 3. Frontend Setup
-
+### 4. Frontend Setup
+In a new terminal window:
 ```bash
 cd frontend
 npm install
 npm run dev
+# Application opens at http://localhost:3000
 ```
 
-The frontend runs at `http://localhost:3000`
+---
 
-## API Endpoints
-
-| Method | Endpoint                | Description               |
-|--------|-------------------------|---------------------------|
-| GET    | /api/drugs              | Get all drugs             |
-| POST   | /api/drugs              | Add a new drug            |
-| PUT    | /api/drugs/:id          | Update a drug             |
-| DELETE | /api/drugs/:id          | Delete a drug             |
-| GET    | /api/drugs/stats/dashboard | Get dashboard statistics |
-| POST   | /api/sales              | Record a sale             |
-| GET    | /api/sales/daily        | Get today's sales         |
-| GET    | /api/sales/top          | Get top selling drugs     |
-
-## Project Structure
+## 📂 Project Structure
 
 ```
 pharmacy-management-system/
 ├── backend/
-│   ├── package.json
-│   ├── server.js          # Express server setup
-│   ├── db.js              # PostgreSQL connection
-│   └── routes/
-│       ├── drugRoutes.js  # Drug CRUD operations
-│       └── saleRoutes.js  # Sales recording & reports
+│   ├── middleware/
+│   │   └── auth.js            # JWT bearer token verification
+│   ├── routes/
+│   │   ├── authRoutes.js      # Register, login, change password
+│   │   ├── drugRoutes.js      # Drug CRUD & inventory statistics
+│   │   └── saleRoutes.js      # Sales checkout & daily reporting
+│   ├── db.js                  # PostgreSQL pool connection
+│   ├── server.js              # Express app entry point & CORS
+│   └── package.json
+│
 ├── frontend/
-│   ├── package.json
-│   ├── vite.config.js     # Vite config with API proxy
-│   ├── index.html
-│   └── src/
-│       ├── main.jsx       # React entry point
-│       ├── App.jsx        # Main app with routing
-│       ├── App.css        # All styles
-│       └── components/
-│           ├── Sidebar.jsx    # Navigation sidebar
-│           ├── Dashboard.jsx  # Stats + chart
-│           ├── AllDrugs.jsx   # Drug inventory
-│           ├── SellDrug.jsx   # Record sales
-│           └── DailySales.jsx # Today's sales report
-├── database.sql           # SQL schema + sample data
-└── README.md
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── Dashboard.jsx        # Stats, charts & top products
+│   │   │   ├── AllDrugs.jsx         # Inventory table & search filters
+│   │   │   ├── AddDrugModal.jsx     # Modal form to add medications
+│   │   │   ├── SellDrug.jsx         # Cart & POS checkout interface
+│   │   │   ├── DailySales.jsx       # Daily sales history & receipts
+│   │   │   ├── Settings.jsx         # Account settings & password update
+│   │   │   ├── Login.jsx            # Secure owner login
+│   │   │   ├── Register.jsx         # New pharmacy registration
+│   │   │   ├── Sidebar.jsx          # Desktop navigation
+│   │   │   ├── MobileBottomNav.jsx  # Mobile navigation bar
+│   │   │   └── ProtectedRoute.jsx   # Route auth guard
+│   │   ├── context/
+│   │   │   ├── AuthContext.jsx      # Global JWT state & user session
+│   │   │   └── SettingsContext.jsx  # Theme & UI preference state
+│   │   ├── api.js                   # Axios / fetch API client
+│   │   ├── App.jsx                  # Route definitions
+│   │   ├── App.css                  # Global styles & responsive rules
+│   │   └── main.jsx                 # Vite application mount
+│   ├── vite.config.js
+│   └── package.json
+│
+├── database.sql                     # Database schema & sample seed data
+├── DOCUMENTATION.md                 # Complete 600+ line technical manual
+├── generate-pdf.js                  # Pure Node.js documentation PDF generator
+├── Eyerus-Pharmacy-Documentation.pdf # Generated PDF ready to share
+└── README.md                        # Project documentation
 ```
 
-## Built by
+---
 
-A 3rd year Software Engineering student 🎓
+## 📄 Documentation PDF
+
+A complete, beautifully formatted 12-page PDF document has been generated for this project:
+- **File:** `Eyerus-Pharmacy-Documentation.pdf`
+- **Contents:** System Overview, Architecture Diagrams, Database ERD, Full API Reference with request/response payloads, UI Components walkthrough, Multi-Tenant isolation model, and Setup Guide.
+- **Regenerate at any time:**
+  ```bash
+  node generate-pdf.js
+  ```
+
+---
+
+## 👨‍💻 Author
+
+Built by **Asmerom**  
+*3rd Year Software Engineering Student* 🎓  
+GitHub: [@asmerom-dev](https://github.com/asmerom-dev)
