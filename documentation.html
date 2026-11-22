@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pharmacy Management System - Overview & Architecture</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+      background-color: #f8fafc;
+      font-size: 11pt;
+      line-height: 1.5;
+    }
+
+    .page {
+      width: 210mm;
+      height: 297mm;
+      position: relative;
+      background: #ffffff;
+      padding: 16mm 18mm 14mm 18mm;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top decorative bar */
+    .top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #0284c7, #0ea5e9, #38bdf8, #10b981);
+    }
+
+    /* Header styling */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 20px;
+    }
+
+    .logo-text h1 {
+      font-size: 17pt;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-text p {
+      font-size: 8.5pt;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .header-badge {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #15803d;
+      font-size: 8pt;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Section titles */
+    .section-title {
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      background: #0284c7;
+      border-radius: 2px;
+    }
+
+    /* Text blocks */
+    .lead-text {
+      font-size: 10pt;
+      color: #334155;
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+
+    /* 3-card highlight grid */
+    .cards-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .feature-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .feature-card.blue {
+      border-top: 3px solid #0284c7;
+      background: #f0f9ff;
+    }
+    .feature-card.emerald {
+      border-top: 3px solid #10b981;
+      background: #f0fdf4;
+    }
+    .feature-card.purple {
+      border-top: 3px solid #8b5cf6;
+      background: #faf5ff;
+    }
+
+    .feature-card h3 {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .feature-card p {
+      font-size: 8.5pt;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    /* Architecture diagram styling */
+    .diagram-container {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .diagram-header {
+      font-size: 9pt;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .arch-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .arch-tier {
+      display: flex;
+      align-items: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: #f8fafc;
+    }
+
+    .tier-badge {
+      width: 110px;
+      font-size: 8.5pt;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .tier-client { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .tier-frontend { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .tier-backend { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .tier-database { background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; }
+
+    .tier-content {
+      margin-left: 14px;
+      flex-grow: 1;
+    }
+
+    .tier-content h4 {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .tier-content p {
+      font-size: 8pt;
+      color: #64748b;
+    }
+
+    .tier-tags {
+      display: flex;
+      gap: 6px;
+      margin-top: 3px;
+    }
+
+    .tag {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 7.5pt;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .connector-arrow {
+      text-align: center;
+      font-size: 11pt;
+      color: #0284c7;
+      font-weight: 800;
+      line-height: 0.8;
+      margin: -3px 0;
+    }
+
+    /* Page Footer */
+    .page-footer {
+      margin-top: auto;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8pt;
+      color: #94a3b8;
+    }
+
+    .page-footer span.bold {
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    /* PAGE 2 STYLES */
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .feature-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #ffffff;
+    }
+
+    .feature-box-title {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .icon-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .bg-blue { background: #e0f2fe; color: #0284c7; }
+    .bg-green { background: #dcfce7; color: #16a34a; }
+    .bg-amber { background: #fef3c7; color: #d97706; }
+    .bg-purple { background: #f3e8ff; color: #9333ea; }
+
+    .bullet-list {
+      list-style: none;
+      padding: 0;
+      margin-top: 4px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 14px;
+      font-size: 8.5pt;
+      color: #475569;
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .bullet-list li::before {
+      content: "•";
+      position: absolute;
+      left: 2px;
+      color: #0284c7;
+      font-weight: bold;
+      font-size: 12pt;
+      line-height: 0.9;
+    }
+
+    /* Workflow Diagram */
+    .workflow-container {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .workflow-steps {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin-top: 8px;
+    }
+
+    .workflow-step {
+      flex: 1;
+      text-align: center;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 8px;
+      margin: 0 4px;
+      position: relative;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+
+    .step-number {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      background: #0284c7;
+      color: white;
+      font-size: 8pt;
+      font-weight: 700;
+      border-radius: 50%;
+      line-height: 20px;
+      margin-bottom: 4px;
+    }
+
+    .step-title {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .step-desc {
+      font-size: 7.5pt;
+      color: #64748b;
+      line-height: 1.3;
+    }
+
+    /* PAGE 3 STYLES */
+    .tech-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 8.5pt;
+    }
+
+    .tech-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .tech-table td {
+      padding: 8px 10px;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+    }
+
+    .tech-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 7.5pt;
+      font-weight: 600;
+    }
+
+    .badge-blue { background: #e0f2fe; color: #0369a1; }
+    .badge-emerald { background: #d1fae5; color: #047857; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+
+    .setup-steps-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .step-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-circle {
+      width: 22px;
+      height: 22px;
+      background: #0f172a;
+      color: white;
+      font-size: 8pt;
+      font-weight: 700;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-text h5 {
+      font-size: 9pt;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .step-text p {
+      font-size: 8pt;
+      color: #64748b;
+      margin-top: 1px;
+    }
+
+    .code-inline {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 7.5pt;
+      color: #0f172a;
+    }
+
+    .demo-credentials-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .demo-title {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #1e40af;
+    }
+
+    .demo-details {
+      font-size: 8.5pt;
+      color: #1e3a8a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================= -->
+  <!-- PAGE 1: OVERVIEW & SYSTEM ARCHITECTURE -->
+  <!-- ========================================================================= -->
+  <div class="page">
+    <div class="top-bar"></div>
+
+    <div class="page-header">
+      <div class="logo-area">
+        <div class="logo-icon">Rx</div>
+        <div class="logo-text">
+          <h1>Pharmacy Management System</h1>
+          <p>Modern Inventory, Point-of-Sale & Sales Analytics Platform</p>
+        </div>
+      </div>
+      <div class="header-badge">Product Overview</div>
+    </div>
+
+    <div class="section-title">1. Executive Summary</div>
+    <p class="lead-text">
+      The <strong>Pharmacy Management System</strong> is a fast, reliable web application built to help pharmacy owners manage their drug inventory, record patient sales quickly with digital receipts, and monitor daily financial health in real time. It delivers a modern user experience with complete privacy and data security.
+    </p>
+
+    <!-- Key value cards -->
+    <div class="cards-grid-3">
+      <div class="feature-card blue">
+        <h3>🛡️ Multi-Tenant Privacy</h3>
+        <p>Each pharmacy operates in complete isolation. Your medication lists, prices, and revenue records are private and visible only to you.</p>
+      </div>
+      <div class="feature-card emerald">
+        <h3>⚡ Fast Point-of-Sale</h3>
+        <p>Search medications in seconds, add items to a cart, record single or batch sales, and generate WhatsApp/Telegram/Print receipts.</p>
+      </div>
+      <div class="feature-card purple">
+        <h3>📊 Real-Time Analytics</h3>
+        <p>Instantly view total drugs, low-stock warnings, today's sales count, gross daily earnings, and 7-day revenue trend charts.</p>
+      </div>
+    </div>
+
+    <!-- Architecture Diagram -->
+    <div class="section-title">2. System Architecture Diagram</div>
+    <div class="diagram-container">
+      <div class="diagram-header">Clean 3-Tier Layered Architecture</div>
+      <div class="arch-flow">
+        
+        <!-- Tier 1: Client Layer -->
+        <div class="arch-tier">
+          <div class="tier-badge tier-client">Client Devices</div>
+          <div class="tier-content">
+            <h4>Web Browser & Mobile Devices</h4>
+            <p>Responsive interface for desktop monitors, POS laptops, tablets, and smartphones.</p>
+            <div class="tier-tags">
+              <span class="tag">Desktop View (Sidebar)</span>
+              <span class="tag">Mobile View (Bottom Navigation)</span>
+              <span class="tag">Digital Receipts</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="connector-arrow">▼ &nbsp; HTTPS Requests / JWT Bearer Token &nbsp; ▼</div>
+
+        <!-- Tier 2: Frontend Layer -->
+        <div class="arch-tier">
+          <div class="tier-badge tier-frontend">Frontend SPA</div>
+          <div class="tier-content">
+            <h4>React 18 + Vite</h4>
+            <p>Single Page Application delivering lightning-fast interactions and instant UI updates.</p>
+            <div class="tier-tags">
+              <span class="tag">Auth Context</span>
+              <span class="tag">Recharts Visuals</span>
+              <span class="tag">POS Cart State</span>
+              <span class="tag">Search & Category Filters</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="connector-arrow">▼ &nbsp; RESTful API (JSON Payloads) &nbsp; ▼</div>
+
+        <!-- Tier 3: Backend API -->
+        <div class="arch-tier">
+          <div class="tier-badge tier-backend">Backend API</div>
+          <div class="tier-content">
+            <h4>Node.js + Express Server</h4>
+            <p>Handles business logic, stock validation, atomic transactions, and JWT authentication.</p>
+            <div class="tier-tags">
+              <span class="tag">Auth Middleware</span>
+              <span class="tag">Drug Inventory Routes</span>
+              <span class="tag">Sales & Batch Checkout</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="connector-arrow">▼ &nbsp; SQL Queries via Connection Pool &nbsp; ▼</div>
+
+        <!-- Tier 4: Database -->
+        <div class="arch-tier">
+          <div class="tier-badge tier-database">Relational DB</div>
+          <div class="tier-content">
+            <h4>PostgreSQL Database</h4>
+            <p>Structured, reliable storage ensuring full transactional integrity and automatic cascading.</p>
+            <div class="tier-tags">
+              <span class="tag">users (Owners)</span>
+              <span class="tag">drugs (Multi-tenant)</span>
+              <span class="tag">sales (Ledger & Timestamps)</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="page-footer">
+      <span>Pharmacy Management System • Technical & Functional Guide</span>
+      <span>Page <span class="bold">1</span> of <span class="bold">3</span></span>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- PAGE 2: CORE FEATURES & BUSINESS WORKFLOW -->
+  <!-- ========================================================================= -->
+  <div class="page">
+    <div class="top-bar"></div>
+
+    <div class="page-header">
+      <div class="logo-area">
+        <div class="logo-icon">Rx</div>
+        <div class="logo-text">
+          <h1>Core Features & User Workflow</h1>
+          <p>Everything you need to manage medications and pharmacy transactions</p>
+        </div>
+      </div>
+      <div class="header-badge">Modules & Guide</div>
+    </div>
+
+    <div class="section-title">3. Key Modules & Capabilities</div>
+
+    <div class="grid-2x2">
+      <!-- Feature 1 -->
+      <div class="feature-box">
+        <div class="feature-box-title">
+          <span class="icon-pill bg-blue">📊</span>
+          <span>1. Live Analytics Dashboard</span>
+        </div>
+        <p style="font-size: 8pt; color: #64748b; margin-bottom: 6px;">
+          An instant high-level overview of daily pharmacy operations:
+        </p>
+        <ul class="bullet-list">
+          <li><strong>Stats Cards:</strong> Total active drugs, low-stock count, out-of-stock count, today's sales, and today's total revenue.</li>
+          <li><strong>7-Day Revenue Trend:</strong> Visual chart showing daily earnings performance over the past week.</li>
+          <li><strong>Top-Selling Drugs:</strong> Ranked medications by sales volume to guide inventory reordering.</li>
+        </ul>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="feature-box">
+        <div class="feature-box-title">
+          <span class="icon-pill bg-green">💊</span>
+          <span>2. Drug Inventory Management</span>
+        </div>
+        <p style="font-size: 8pt; color: #64748b; margin-bottom: 6px;">
+          Complete control over medication stocks and expiration dates:
+        </p>
+        <ul class="bullet-list">
+          <li><strong>Catalog & Search:</strong> Search by medicine name or filter by category (Antibiotics, Gastric, Pain Relief, etc.).</li>
+          <li><strong>Visual Stock Badges:</strong> Green (In Stock), Yellow (Low Stock &lt; 20), Red (Out of Stock).</li>
+          <li><strong>Easy CRUD Actions:</strong> Add new medicines, update pricing, restock quantities, or remove discontinued drugs.</li>
+        </ul>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="feature-box">
+        <div class="feature-box-title">
+          <span class="icon-pill bg-amber">🛒</span>
+          <span>3. Point-of-Sale (POS) & Cart</span>
+        </div>
+        <p style="font-size: 8pt; color: #64748b; margin-bottom: 6px;">
+          Fast checkout designed for smooth counter service:
+        </p>
+        <ul class="bullet-list">
+          <li><strong>Cart Checkout:</strong> Add multiple medications to an active cart, modify quantities, and see live totals.</li>
+          <li><strong>Stock Protection:</strong> Prevents selling more units than available inventory.</li>
+          <li><strong>Digital Receipts:</strong> Instant receipt modal with options to Print or send via WhatsApp / Telegram.</li>
+        </ul>
+      </div>
+
+      <!-- Feature 4 -->
+      <div class="feature-box">
+        <div class="feature-box-title">
+          <span class="icon-pill bg-purple">📈</span>
+          <span>4. Daily Sales & Reporting</span>
+        </div>
+        <p style="font-size: 8pt; color: #64748b; margin-bottom: 6px;">
+          Detailed transaction history and financial tracking:
+        </p>
+        <ul class="bullet-list">
+          <li><strong>Granular Ledger:</strong> View exact timestamp, medicine name, quantity sold, unit price, and total revenue.</li>
+          <li><strong>Flexible Time Windows:</strong> Review totals for Today, Yesterday, This Week, or This Month.</li>
+          <li><strong>Settings & Security:</strong> Update your pharmacy branding and change account passwords securely.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Workflow section -->
+    <div class="section-title">4. Step-by-Step Pharmacy Workflow</div>
+    <div class="workflow-container">
+      <div style="font-size: 8.5pt; color: #475569; margin-bottom: 8px; text-align: center;">
+        How data flows seamlessly from login to real-time sales reporting:
+      </div>
+      <div class="workflow-steps">
+        
+        <div class="workflow-step">
+          <div class="step-number">1</div>
+          <div class="step-title">Secure Sign In</div>
+          <div class="step-desc">Owner logs in with username & password; receives private JWT session.</div>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-number">2</div>
+          <div class="step-title">Manage Stock</div>
+          <div class="step-desc">Add medications, set prices, and monitor low-stock warnings.</div>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-number">3</div>
+          <div class="step-title">Cart & Sell</div>
+          <div class="step-desc">Select customer medicines, review cart total, and click Complete Sale.</div>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-number">4</div>
+          <div class="step-title">Auto Deduct</div>
+          <div class="step-desc">Database automatically decreases stock with transactional safety.</div>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-number">5</div>
+          <div class="step-title">Live Reports</div>
+          <div class="step-desc">Dashboard charts and sales records update immediately.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="page-footer">
+      <span>Pharmacy Management System • Technical & Functional Guide</span>
+      <span>Page <span class="bold">2</span> of <span class="bold">3</span></span>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- PAGE 3: TECH STACK, SECURITY & QUICK SETUP -->
+  <!-- ========================================================================= -->
+  <div class="page">
+    <div class="top-bar"></div>
+
+    <div class="page-header">
+      <div class="logo-area">
+        <div class="logo-icon">Rx</div>
+        <div class="logo-text">
+          <h1>Technology Stack & Setup Guide</h1>
+          <p>Modern technologies, security features, and how to get started</p>
+        </div>
+      </div>
+      <div class="header-badge">Technical Specs</div>
+    </div>
+
+    <div class="section-title">5. Technology Stack</div>
+    <table class="tech-table">
+      <thead>
+        <tr>
+          <th style="width: 25%;">Component</th>
+          <th style="width: 35%;">Technology</th>
+          <th style="width: 40%;">Role in Application</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Frontend SPA</strong></td>
+          <td>React 18 + Vite</td>
+          <td>Single page app with responsive layout, instant routing, and POS cart.</td>
+        </tr>
+        <tr>
+          <td><strong>Visual Analytics</strong></td>
+          <td>Recharts</td>
+          <td>Interactive charts for 7-day revenue performance and top medicines.</td>
+        </tr>
+        <tr>
+          <td><strong>Backend API</strong></td>
+          <td>Node.js + Express</td>
+          <td>Modular REST endpoints for authentication, inventory, and sales logic.</td>
+        </tr>
+        <tr>
+          <td><strong>Database</strong></td>
+          <td>PostgreSQL 14+</td>
+          <td>Relational database with multi-tenant foreign keys and index optimization.</td>
+        </tr>
+        <tr>
+          <td><strong>Authentication</strong></td>
+          <td>JWT + bcryptjs</td>
+          <td>Encrypted password storage and 30-day stateless bearer token validation.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-title">6. Security & Multi-Tenancy Architecture</div>
+    <div class="cards-grid-3" style="margin-bottom: 14px;">
+      <div class="feature-card blue">
+        <h3>🔒 Tenant Isolation</h3>
+        <p>Every drug and sales record links strictly to an <span class="code-inline">owner_id</span>. Other users cannot access your records.</p>
+      </div>
+      <div class="feature-card emerald">
+        <h3>🔑 Password Hashing</h3>
+        <p>Passwords are never stored in plaintext. They are salted and encrypted with industry-standard bcrypt algorithms.</p>
+      </div>
+      <div class="feature-card purple">
+        <h3>🛡️ Protected Routes</h3>
+        <p>All sensitive inventory and sales API endpoints enforce token authorization middleware on every request.</p>
+      </div>
+    </div>
+
+    <div class="section-title">7. Quick Start Guide (How to Run)</div>
+    <div class="setup-steps-box">
+      
+      <div class="step-item">
+        <div class="step-circle">1</div>
+        <div class="step-text">
+          <h5>Database Setup (PostgreSQL)</h5>
+          <p>Create database <span class="code-inline">CREATE DATABASE pharmacy_db;</span> then import schema with <span class="code-inline">psql -d pharmacy_db -f database.sql</span></p>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-circle">2</div>
+        <div class="step-text">
+          <h5>Backend Setup & Start</h5>
+          <p>Navigate to <span class="code-inline">cd backend</span>, run <span class="code-inline">npm install</span>, set credentials in <span class="code-inline">.env</span>, then start with <span class="code-inline">npm start</span> (Port 5000).</p>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-circle">3</div>
+        <div class="step-text">
+          <h5>Frontend Setup & Launch</h5>
+          <p>Navigate to <span class="code-inline">cd frontend</span>, run <span class="code-inline">npm install</span>, then run <span class="code-inline">npm run dev</span> to open the app at <span class="code-inline">http://localhost:3000</span>.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Demo Account Banner -->
+    <div class="demo-credentials-banner">
+      <div>
+        <div class="demo-title">Default Demo Credentials for Testing:</div>
+        <div class="demo-details">Username: <strong>admin</strong> &nbsp;|&nbsp; Password: <strong>eyerus1234</strong></div>
+      </div>
+      <span class="badge badge-blue">Ready to Use</span>
+    </div>
+
+    <!-- Footer -->
+    <div class="page-footer">
+      <span>Pharmacy Management System • Technical & Functional Guide</span>
+      <span>Page <span class="bold">3</span> of <span class="bold">3</span></span>
+    </div>
+  </div>
+
+</body>
+</html>

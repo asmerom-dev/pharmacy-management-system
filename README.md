@@ -9,7 +9,7 @@
 
 A full-stack, **multi-tenant** web application designed for pharmacy owners and pharmacists to seamlessly manage prescription drugs, track inventory stock levels, record sales transactions with digital receipts, and visualize daily business performance analytics.
 
-> 📄 **Included Full Documentation:** Check [DOCUMENTATION.md](DOCUMENTATION.md) or download the generated [Eyerus-Pharmacy-Documentation.pdf](Eyerus-Pharmacy-Documentation.pdf) for the comprehensive 12-page technical guide and user manual.
+> 📄 **Included Documentation:** Check [DOCUMENTATION.md](DOCUMENTATION.md) or download the generated [Pharmacy-Management-System-Overview.pdf](Pharmacy-Management-System-Overview.pdf) (or [Eyerus-Pharmacy-Documentation.pdf](Eyerus-Pharmacy-Documentation.pdf)) for the concise 3-page visual architecture and user guide.
 
 ---
 
@@ -273,9 +273,9 @@ pharmacy-management-system/
 
 ## 📄 Documentation PDF
 
-A complete, beautifully formatted 12-page PDF document has been generated for this project:
-- **File:** `Eyerus-Pharmacy-Documentation.pdf`
-- **Contents:** System Overview, Architecture Diagrams, Database ERD, Full API Reference with request/response payloads, UI Components walkthrough, Multi-Tenant isolation model, and Setup Guide.
+A concise, beautifully formatted 3-page PDF overview has been generated for this project:
+- **File:** `Pharmacy-Management-System-Overview.pdf` (also available as `Eyerus-Pharmacy-Documentation.pdf`)
+- **Contents:** Executive Overview, 3-Tier Architecture Diagram, 4 Core Modules, End-to-End Operational Workflow Diagram, Technical Stack Specs, Security Architecture, and Setup Guide.
 - **Regenerate at any time:**
   ```bash
   node generate-pdf.js

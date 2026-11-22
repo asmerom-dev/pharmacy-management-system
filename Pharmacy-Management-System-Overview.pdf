@@ -1,0 +1,322 @@
+%PDF-1.4
+%ÿÿÿÿ
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R 9 0 R 11 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 7002 >>
+stream
+0.008 0.518 0.780 rg 0.00 836.89 208.35 5.00 re f
+0.055 0.647 0.914 rg 208.35 836.89 208.35 5.00 re f
+0.063 0.725 0.506 rg 416.70 836.89 178.58 5.00 re f
+0.973 0.980 0.988 rg 1 w 0.886 0.910 0.941 RG 40.00 776.89 515.28 50.00 re B
+0.008 0.518 0.780 rg 50.00 784.89 34.00 34.00 re f
+BT /F2 17 Tf 1.000 1.000 1.000 rg 58.00 795.89 Td (Rx) Tj ET
+BT /F2 14 Tf 0.059 0.090 0.165 rg 94.00 803.89 Td (Pharmacy Management System) Tj ET
+BT /F1 9 Tf 0.392 0.455 0.545 rg 94.00 788.89 Td (Smart Inventory, Point-of-Sale & Financial Analytics Platform) Tj ET
+0.933 0.949 1.000 rg 1 w 0.780 0.824 0.996 RG 480.28 794.89 65.00 20.00 re B
+BT /F2 8 Tf 0.263 0.220 0.792 rg 490.28 798.89 Td (Page 1 of 3) Tj ET
+0.008 0.518 0.780 rg 40.00 754.89 3.50 13.00 re f
+BT /F2 11 Tf 0.059 0.090 0.165 rg 50.00 756.89 Td (1. System Purpose & Executive Summary) Tj ET
+BT /F1 9.5 Tf 0.200 0.255 0.333 rg 40.00 740.89 Td (The Pharmacy Management System is a modern, responsive web application engineered to solve the daily operational) Tj ET
+BT /F1 9.5 Tf 0.200 0.255 0.333 rg 40.00 727.59 Td (challenges of retail pharmacies. It streamlines drug inventory tracking, empowers counter staff with an intuitive cart-based) Tj ET
+BT /F1 9.5 Tf 0.200 0.255 0.333 rg 40.00 714.29 Td (point-of-sale checkout, safeguards medication stock levels, and provides owners with live financial analytics.) Tj ET
+0.941 0.976 1.000 rg 1 w 0.729 0.902 0.992 RG 40.00 628.99 166.43 68.00 re B
+0.008 0.518 0.780 rg 40.00 693.99 166.43 3.00 re f
+BT /F2 9 Tf 0.012 0.412 0.631 rg 48.00 678.99 Td (Multi-Tenant Security) Tj ET
+BT /F1 7.8 Tf 0.278 0.333 0.412 rg 48.00 666.99 Td (Each pharmacy operates with complete) Tj ET
+BT /F1 7.8 Tf 0.278 0.333 0.412 rg 48.00 656.46 Td (privacy. Drug inventory, pricing, and revenue) Tj ET
+BT /F1 7.8 Tf 0.278 0.333 0.412 rg 48.00 645.93 Td (records are strictly isolated per owner.) Tj ET
+0.941 0.992 0.957 rg 1 w 0.733 0.969 0.816 RG 214.43 628.99 166.43 68.00 re B
+0.063 0.725 0.506 rg 214.43 693.99 166.43 3.00 re f
+BT /F2 9 Tf 0.016 0.471 0.341 rg 222.43 678.99 Td (Instant Cart POS) Tj ET
+BT /F1 7.8 Tf 0.278 0.333 0.412 rg 222.43 666.99 Td (Multi-item shopping cart, automatic price) Tj ET
+BT /F1 7.8 Tf 0.278 0.333 0.412 rg 222.43 656.46 Td (calculation, one-click checkout, and instant) Tj ET
+BT /F1 7.8 Tf 0.278 0.333 0.412 rg 222.43 645.93 Td (digital receipts for WhatsApp or Print.) Tj ET
+0.980 0.961 1.000 rg 1 w 0.914 0.835 1.000 RG 388.85 628.99 166.43 68.00 re B
+0.576 0.200 0.918 rg 388.85 693.99 166.43 3.00 re f
+BT /F2 9 Tf 0.494 0.133 0.808 rg 396.85 678.99 Td (Actionable Analytics) Tj ET
+BT /F1 7.8 Tf 0.278 0.333 0.412 rg 396.85 666.99 Td (Live dashboard monitoring active drugs,) Tj ET
+BT /F1 7.8 Tf 0.278 0.333 0.412 rg 396.85 656.46 Td (low-stock warnings, today sales volume,) Tj ET
+BT /F1 7.8 Tf 0.278 0.333 0.412 rg 396.85 645.93 Td (gross earnings, and 7-day revenue trend) Tj ET
+BT /F1 7.8 Tf 0.278 0.333 0.412 rg 396.85 635.40 Td (charts.) Tj ET
+0.008 0.518 0.780 rg 40.00 608.99 3.50 13.00 re f
+BT /F2 11 Tf 0.059 0.090 0.165 rg 50.00 610.99 Td (2. Layered System Architecture Diagram) Tj ET
+BT /F1 8.5 Tf 0.392 0.455 0.545 rg 50.00 594.99 Td (Clean, decoupled 3-tier architecture ensuring high scalability, data integrity, and fast performance:) Tj ET
+1.000 1.000 1.000 rg 1 w 0.796 0.835 0.882 RG 40.00 235.99 515.28 345.00 re B
+0.973 0.980 0.988 rg 1 w 0.886 0.910 0.941 RG 54.00 510.99 487.28 58.00 re B
+0.878 0.949 0.996 rg 1 w 0.729 0.902 0.992 RG 62.00 524.99 100.00 32.00 re B
+BT /F2 9 Tf 0.012 0.412 0.631 rg 68.00 542.99 Td (Client Layer) Tj ET
+BT /F1 7.5 Tf 0.008 0.518 0.780 rg 68.00 530.99 Td (Web & Mobile) Tj ET
+BT /F2 9.5 Tf 0.059 0.090 0.165 rg 172.00 544.99 Td (Responsive Web Browsers \(Laptops, Tablets, Smartphones\)) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 172.00 531.99 Td (Adapts seamlessly to counter monitors with Desktop Sidebar, and to mobile devices with Bottom Navigation.) Tj ET
+BT /F3 7.5 Tf 0.392 0.455 0.545 rg 172.00 519.99 Td (Capabilities: Instant Cart POS | Real-time Search | Low-Stock Alerts | Printable Receipts) Tj ET
+1.5 w 0.008 0.518 0.780 RG 297.64 510.99 m 297.64 498.99 l S
+BT /F2 7.5 Tf 0.008 0.518 0.780 rg 217.64 502.99 Td (HTTPS / REST API Requests  |  Bearer JWT Tokens) Tj ET
+0.973 0.980 0.988 rg 1 w 0.886 0.910 0.941 RG 54.00 426.99 487.28 58.00 re B
+0.859 0.918 0.996 rg 1 w 0.749 0.859 0.996 RG 62.00 440.99 100.00 32.00 re B
+BT /F2 9 Tf 0.114 0.306 0.847 rg 68.00 458.99 Td (Frontend SPA) Tj ET
+BT /F1 7.5 Tf 0.118 0.251 0.686 rg 68.00 446.99 Td (React 18 + Vite) Tj ET
+BT /F2 9.5 Tf 0.059 0.090 0.165 rg 172.00 460.99 Td (React 18 Single Page Application \(SPA\)) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 172.00 447.99 Td (Fast client-side routing via React Router DOM. Centralized session state management using React Context.) Tj ET
+BT /F3 7.5 Tf 0.392 0.455 0.545 rg 172.00 435.99 Td (Modules: AuthContext | SettingsContext | Recharts 7-Day Revenue Visuals | Modal Dialogs) Tj ET
+1.5 w 0.706 0.325 0.035 RG 297.64 426.99 m 297.64 414.99 l S
+BT /F2 7.5 Tf 0.706 0.325 0.035 rg 212.64 418.99 Td (JSON Payloads  |  Stateless Route Handlers & Auth Guard) Tj ET
+0.973 0.980 0.988 rg 1 w 0.886 0.910 0.941 RG 54.00 342.99 487.28 58.00 re B
+0.996 0.953 0.780 rg 1 w 0.992 0.902 0.541 RG 62.00 356.99 100.00 32.00 re B
+BT /F2 9 Tf 0.706 0.325 0.035 rg 68.00 374.99 Td (Backend Server) Tj ET
+BT /F1 7.5 Tf 0.573 0.251 0.055 rg 68.00 362.99 Td (Node + Express) Tj ET
+BT /F2 9.5 Tf 0.059 0.090 0.165 rg 172.00 376.99 Td (Express RESTful Web Services & Middleware) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 172.00 363.99 Td (Token authorization, input validation, multi-tenant owner scoping, and transactional stock decrements.) Tj ET
+BT /F3 7.5 Tf 0.392 0.455 0.545 rg 172.00 351.99 Td (Endpoints: /api/auth \(Login/Reg\)  |  /api/drugs \(CRUD/Stats\)  |  /api/sales \(Single/Batch Checkout\)) Tj ET
+1.5 w 0.016 0.471 0.341 RG 297.64 342.99 m 297.64 330.99 l S
+BT /F2 7.5 Tf 0.016 0.471 0.341 rg 217.64 334.99 Td (Parameterized SQL Queries  |  Connection Pooling) Tj ET
+0.973 0.980 0.988 rg 1 w 0.886 0.910 0.941 RG 54.00 258.99 487.28 58.00 re B
+0.820 0.980 0.898 rg 1 w 0.655 0.953 0.816 RG 62.00 272.99 100.00 32.00 re B
+BT /F2 9 Tf 0.016 0.471 0.341 rg 68.00 290.99 Td (Database Layer) Tj ET
+BT /F1 7.5 Tf 0.024 0.373 0.275 rg 68.00 278.99 Td (PostgreSQL 14+) Tj ET
+BT /F2 9.5 Tf 0.059 0.090 0.165 rg 172.00 292.99 Td (PostgreSQL Relational Database) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 172.00 279.99 Td (High reliability relational persistence with foreign keys, index indexing, and cascade delete safeguards.) Tj ET
+BT /F3 7.5 Tf 0.392 0.455 0.545 rg 172.00 267.99 Td (Tables: users \(Tenant accounts\)  |  drugs \(Multi-tenant inventory\)  |  sales \(Detailed ledger\)) Tj ET
+1 w 0.886 0.910 0.941 RG 40.00 44.00 m 555.28 44.00 l S
+BT /F1 8 Tf 0.580 0.639 0.722 rg 40.00 32.00 Td (Pharmacy Management System • Platform Overview & Technical Architecture) Tj ET
+BT /F2 8 Tf 0.392 0.455 0.545 rg 505.28 32.00 Td (Page 1 / 3) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 6 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> >>
+endobj
+8 0 obj
+<< /Length 8659 >>
+stream
+0.008 0.518 0.780 rg 0.00 836.89 208.35 5.00 re f
+0.055 0.647 0.914 rg 208.35 836.89 208.35 5.00 re f
+0.063 0.725 0.506 rg 416.70 836.89 178.58 5.00 re f
+0.973 0.980 0.988 rg 1 w 0.886 0.910 0.941 RG 40.00 776.89 515.28 50.00 re B
+0.008 0.518 0.780 rg 50.00 784.89 34.00 34.00 re f
+BT /F2 17 Tf 1.000 1.000 1.000 rg 58.00 795.89 Td (Rx) Tj ET
+BT /F2 14 Tf 0.059 0.090 0.165 rg 94.00 803.89 Td (System Capabilities & User Journey) Tj ET
+BT /F1 9 Tf 0.392 0.455 0.545 rg 94.00 788.89 Td (A complete walkthrough of core features and daily pharmacy workflows) Tj ET
+0.933 0.949 1.000 rg 1 w 0.780 0.824 0.996 RG 480.28 794.89 65.00 20.00 re B
+BT /F2 8 Tf 0.263 0.220 0.792 rg 490.28 798.89 Td (Page 2 of 3) Tj ET
+0.008 0.518 0.780 rg 40.00 754.89 3.50 13.00 re f
+BT /F2 11 Tf 0.059 0.090 0.165 rg 50.00 756.89 Td (3. Core Operational Modules) Tj ET
+1.000 1.000 1.000 rg 1 w 0.886 0.910 0.941 RG 40.00 625.89 251.64 115.00 re B
+0.008 0.518 0.780 rg 40.00 737.89 251.64 3.00 re f
+BT /F2 9.5 Tf 0.008 0.518 0.780 rg 52.00 722.89 Td (Module 1: Real-Time Analytics Dashboard) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 52.00 708.89 Td (Provides pharmacy managers with an instant operational pulse:) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 56.00 694.89 Td (- Key Metric Badges: Active medicines, low-stock warnings,) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 56.00 684.36 Td (out-of-stock items, total sales today, and gross daily revenue.) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 56.00 668.89 Td (- 7-Day Revenue Trend: Visual bar & area chart illustrating sales) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 56.00 658.36 Td (velocity and financial trends over the past week.) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 56.00 644.89 Td (- Top-Selling Medications: Highlights top volume drugs to) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 56.00 634.36 Td (accelerate supplier restocking decisions.) Tj ET
+1.000 1.000 1.000 rg 1 w 0.886 0.910 0.941 RG 303.64 625.89 251.64 115.00 re B
+0.063 0.725 0.506 rg 303.64 737.89 251.64 3.00 re f
+BT /F2 9.5 Tf 0.016 0.471 0.341 rg 315.64 722.89 Td (Module 2: Drug Inventory Management) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 315.64 708.89 Td (Comprehensive control over medication inventory and batches:) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 319.64 694.89 Td (- Search & Filtering: Filter medications by category \(Antibiotics,) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 319.64 684.36 Td (Gastric, Pain Relief, Allergy\) or search by name in real time.) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 319.64 668.89 Td (- Smart Status Badges: Color-coded stock indicators \(In Stock,) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 319.64 658.36 Td (Low Stock alert when < 20 units, and Out of Stock\).) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 319.64 644.89 Td (- Fast Stock Modals: Quick modal forms to add new drug batches,) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 319.64 634.36 Td (edit selling prices, or remove expired medications.) Tj ET
+1.000 1.000 1.000 rg 1 w 0.886 0.910 0.941 RG 40.00 496.89 251.64 115.00 re B
+0.851 0.467 0.024 rg 40.00 608.89 251.64 3.00 re f
+BT /F2 9.5 Tf 0.706 0.325 0.035 rg 52.00 593.89 Td (Module 3: Fast Point-of-Sale \(POS\) & Cart) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 52.00 579.89 Td (Engineered for smooth, high-speed dispensary checkout:) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 56.00 565.89 Td (- Multi-Item Cart: Select multiple medications, adjust item) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 56.00 555.36 Td (quantities, review line totals, and verify order grand totals.) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 56.00 539.89 Td (- Stock Depletion Protection: Automatically verifies available) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 56.00 529.36 Td (inventory to prevent overselling unavailable items.) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 56.00 515.89 Td (- Digital Receipts: Generate receipts instantly with options to Print) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 56.00 505.36 Td (or send directly via WhatsApp and Telegram.) Tj ET
+1.000 1.000 1.000 rg 1 w 0.886 0.910 0.941 RG 303.64 496.89 251.64 115.00 re B
+0.576 0.200 0.918 rg 303.64 608.89 251.64 3.00 re f
+BT /F2 9.5 Tf 0.494 0.133 0.808 rg 315.64 593.89 Td (Module 4: Daily Sales Ledger & Reports) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 315.64 579.89 Td (Transparent financial auditing and historical tracking:) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 319.64 565.89 Td (- Detailed Sales Table: Complete transaction ledger with) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 319.64 555.36 Td (timestamp, medicine name, quantity, unit price, and total amount.) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 319.64 539.89 Td (- Flexible Reporting Views: Toggle metrics between Today,) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 319.64 529.36 Td (Yesterday, This Week, and This Month totals.) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 319.64 515.89 Td (- Pharmacy Profile & Settings: Customize pharmacy name on) Tj ET
+BT /F1 7.8 Tf 0.200 0.255 0.333 rg 319.64 505.36 Td (receipts and update login credentials safely.) Tj ET
+0.008 0.518 0.780 rg 40.00 474.89 3.50 13.00 re f
+BT /F2 11 Tf 0.059 0.090 0.165 rg 50.00 476.89 Td (4. End-to-End Pharmacy Operational Workflow) Tj ET
+BT /F1 8.5 Tf 0.392 0.455 0.545 rg 50.00 460.89 Td (How customer transactions flow seamlessly from inventory to financial reports:) Tj ET
+0.973 0.980 0.988 rg 1 w 0.796 0.835 0.882 RG 40.00 286.89 515.28 160.00 re B
+1.000 1.000 1.000 rg 1 w 0.886 0.910 0.941 RG 48.00 306.89 96.66 120.00 re B
+0.008 0.518 0.780 rg 48.00 423.89 96.66 3.00 re f
+0.008 0.518 0.780 rg 84.33 398.89 24.00 20.00 re f
+BT /F2 10 Tf 1.000 1.000 1.000 rg 92.33 412.89 Td (1) Tj ET
+BT /F2 8.5 Tf 0.059 0.090 0.165 rg 54.00 382.89 Td (Sign In) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 54.00 368.89 Td (Owner logs in securely;) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 54.00 359.14 Td (receives private 30-day) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 54.00 349.39 Td (JWT session.) Tj ET
+BT /F2 9 Tf 0.580 0.639 0.722 rg 145.66 366.89 Td (>) Tj ET
+1.000 1.000 1.000 rg 1 w 0.886 0.910 0.941 RG 148.66 306.89 96.66 120.00 re B
+0.055 0.647 0.914 rg 148.66 423.89 96.66 3.00 re f
+0.055 0.647 0.914 rg 184.98 398.89 24.00 20.00 re f
+BT /F2 10 Tf 1.000 1.000 1.000 rg 192.98 412.89 Td (2) Tj ET
+BT /F2 8.5 Tf 0.059 0.090 0.165 rg 154.66 382.89 Td (Manage Stock) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 154.66 368.89 Td (Add new medications, set) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 154.66 359.14 Td (selling prices, and check) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 154.66 349.39 Td (stock.) Tj ET
+BT /F2 9 Tf 0.580 0.639 0.722 rg 246.31 366.89 Td (>) Tj ET
+1.000 1.000 1.000 rg 1 w 0.886 0.910 0.941 RG 249.31 306.89 96.66 120.00 re B
+0.851 0.467 0.024 rg 249.31 423.89 96.66 3.00 re f
+0.851 0.467 0.024 rg 285.64 398.89 24.00 20.00 re f
+BT /F2 10 Tf 1.000 1.000 1.000 rg 293.64 412.89 Td (3) Tj ET
+BT /F2 8.5 Tf 0.059 0.090 0.165 rg 255.31 382.89 Td (Cart Checkout) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 255.31 368.89 Td (Select items for customer,) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 255.31 359.14 Td (verify quantities, and) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 255.31 349.39 Td (complete sale.) Tj ET
+BT /F2 9 Tf 0.580 0.639 0.722 rg 346.97 366.89 Td (>) Tj ET
+1.000 1.000 1.000 rg 1 w 0.886 0.910 0.941 RG 349.97 306.89 96.66 120.00 re B
+0.063 0.725 0.506 rg 349.97 423.89 96.66 3.00 re f
+0.063 0.725 0.506 rg 386.30 398.89 24.00 20.00 re f
+BT /F2 10 Tf 1.000 1.000 1.000 rg 394.30 412.89 Td (4) Tj ET
+BT /F2 8.5 Tf 0.059 0.090 0.165 rg 355.97 382.89 Td (Auto Deduct) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 355.97 368.89 Td (Database decreases stock) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 355.97 359.14 Td (with atomic transaction) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 355.97 349.39 Td (safety.) Tj ET
+BT /F2 9 Tf 0.580 0.639 0.722 rg 447.62 366.89 Td (>) Tj ET
+1.000 1.000 1.000 rg 1 w 0.886 0.910 0.941 RG 450.62 306.89 96.66 120.00 re B
+0.576 0.200 0.918 rg 450.62 423.89 96.66 3.00 re f
+0.576 0.200 0.918 rg 486.95 398.89 24.00 20.00 re f
+BT /F2 10 Tf 1.000 1.000 1.000 rg 494.95 412.89 Td (5) Tj ET
+BT /F2 8.5 Tf 0.059 0.090 0.165 rg 456.62 382.89 Td (Live Reports) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 456.62 368.89 Td (Dashboard charts and) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 456.62 359.14 Td (sales records update) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 456.62 349.39 Td (immediately.) Tj ET
+1 w 0.886 0.910 0.941 RG 40.00 44.00 m 555.28 44.00 l S
+BT /F1 8 Tf 0.580 0.639 0.722 rg 40.00 32.00 Td (Pharmacy Management System • Platform Overview & Technical Architecture) Tj ET
+BT /F2 8 Tf 0.392 0.455 0.545 rg 505.28 32.00 Td (Page 2 / 3) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 8 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> >>
+endobj
+10 0 obj
+<< /Length 7127 >>
+stream
+0.008 0.518 0.780 rg 0.00 836.89 208.35 5.00 re f
+0.055 0.647 0.914 rg 208.35 836.89 208.35 5.00 re f
+0.063 0.725 0.506 rg 416.70 836.89 178.58 5.00 re f
+0.973 0.980 0.988 rg 1 w 0.886 0.910 0.941 RG 40.00 776.89 515.28 50.00 re B
+0.008 0.518 0.780 rg 50.00 784.89 34.00 34.00 re f
+BT /F2 17 Tf 1.000 1.000 1.000 rg 58.00 795.89 Td (Rx) Tj ET
+BT /F2 14 Tf 0.059 0.090 0.165 rg 94.00 803.89 Td (Technical Stack & Quick Setup) Tj ET
+BT /F1 9 Tf 0.392 0.455 0.545 rg 94.00 788.89 Td (Enterprise architectural specifications, security safeguards, and deployment) Tj ET
+0.933 0.949 1.000 rg 1 w 0.780 0.824 0.996 RG 480.28 794.89 65.00 20.00 re B
+BT /F2 8 Tf 0.263 0.220 0.792 rg 490.28 798.89 Td (Page 3 of 3) Tj ET
+0.008 0.518 0.780 rg 40.00 754.89 3.50 13.00 re f
+BT /F2 11 Tf 0.059 0.090 0.165 rg 50.00 756.89 Td (5. Comprehensive Technology Stack) Tj ET
+0.945 0.961 0.976 rg 1 w 0.796 0.835 0.882 RG 40.00 720.89 515.28 20.00 re B
+BT /F2 8.5 Tf 0.118 0.161 0.231 rg 50.00 726.89 Td (System Layer) Tj ET
+BT /F2 8.5 Tf 0.118 0.161 0.231 rg 160.00 726.89 Td (Technologies Used) Tj ET
+BT /F2 8.5 Tf 0.118 0.161 0.231 rg 300.00 726.89 Td (Key Functional Responsibility) Tj ET
+1.000 1.000 1.000 rg 1 w 0.886 0.910 0.941 RG 40.00 696.89 515.28 24.00 re B
+BT /F2 8.5 Tf 0.059 0.090 0.165 rg 50.00 704.89 Td (Frontend SPA) Tj ET
+BT /F1 8.5 Tf 0.012 0.412 0.631 rg 160.00 704.89 Td (React 18 + Vite) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 300.00 704.89 Td (Single page app with instant client routing and reactive cart POS state.) Tj ET
+0.973 0.980 0.988 rg 1 w 0.886 0.910 0.941 RG 40.00 672.89 515.28 24.00 re B
+BT /F2 8.5 Tf 0.059 0.090 0.165 rg 50.00 680.89 Td (Styling & Layout) Tj ET
+BT /F1 8.5 Tf 0.012 0.412 0.631 rg 160.00 680.89 Td (Custom Responsive CSS) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 300.00 680.89 Td (Mobile-first design with desktop sidebar and dedicated mobile bottom bar.) Tj ET
+1.000 1.000 1.000 rg 1 w 0.886 0.910 0.941 RG 40.00 648.89 515.28 24.00 re B
+BT /F2 8.5 Tf 0.059 0.090 0.165 rg 50.00 656.89 Td (Data Visualization) Tj ET
+BT /F1 8.5 Tf 0.012 0.412 0.631 rg 160.00 656.89 Td (Recharts) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 300.00 656.89 Td (Interactive 7-day revenue trend charts and top-selling drug bar graphs.) Tj ET
+0.973 0.980 0.988 rg 1 w 0.886 0.910 0.941 RG 40.00 624.89 515.28 24.00 re B
+BT /F2 8.5 Tf 0.059 0.090 0.165 rg 50.00 632.89 Td (Backend REST API) Tj ET
+BT /F1 8.5 Tf 0.012 0.412 0.631 rg 160.00 632.89 Td (Node.js + Express) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 300.00 632.89 Td (Modular route controllers for authentication, drug CRUD, and sales recording.) Tj ET
+1.000 1.000 1.000 rg 1 w 0.886 0.910 0.941 RG 40.00 600.89 515.28 24.00 re B
+BT /F2 8.5 Tf 0.059 0.090 0.165 rg 50.00 608.89 Td (Relational Database) Tj ET
+BT /F1 8.5 Tf 0.012 0.412 0.631 rg 160.00 608.89 Td (PostgreSQL 14+) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 300.00 608.89 Td (ACID transaction support, foreign key constraints, and cascading deletes.) Tj ET
+0.973 0.980 0.988 rg 1 w 0.886 0.910 0.941 RG 40.00 576.89 515.28 24.00 re B
+BT /F2 8.5 Tf 0.059 0.090 0.165 rg 50.00 584.89 Td (Security & Auth) Tj ET
+BT /F1 8.5 Tf 0.012 0.412 0.631 rg 160.00 584.89 Td (JWT + bcryptjs) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 300.00 584.89 Td (Stateless 30-day bearer token sessions and salted password hashing.) Tj ET
+0.008 0.518 0.780 rg 40.00 560.89 3.50 13.00 re f
+BT /F2 11 Tf 0.059 0.090 0.165 rg 50.00 562.89 Td (6. Security & Multi-Tenant Data Isolation) Tj ET
+0.941 0.976 1.000 rg 1 w 0.729 0.902 0.992 RG 40.00 471.89 166.43 75.00 re B
+0.008 0.518 0.780 rg 40.00 543.89 166.43 3.00 re f
+BT /F2 9 Tf 0.012 0.412 0.631 rg 48.00 528.89 Td (Tenant Data Isolation) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 48.00 516.89 Td (Every medication and sales record strictly) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 48.00 506.76 Td (stores owner_id. All database queries enforce) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 48.00 496.64 Td (tenant scoping so no pharmacy sees another) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 48.00 486.51 Td (owner data.) Tj ET
+0.941 0.992 0.957 rg 1 w 0.733 0.969 0.816 RG 214.43 471.89 166.43 75.00 re B
+0.063 0.725 0.506 rg 214.43 543.89 166.43 3.00 re f
+BT /F2 9 Tf 0.016 0.471 0.341 rg 222.43 528.89 Td (Encrypted Passwords) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 222.43 516.89 Td (Passwords are never stored in plain text. They) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 222.43 506.76 Td (are salted and encrypted using 10 bcrypt) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 222.43 496.64 Td (hashing rounds, protecting against brute-force) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 222.43 486.51 Td (attacks.) Tj ET
+0.980 0.961 1.000 rg 1 w 0.914 0.835 1.000 RG 388.85 471.89 166.43 75.00 re B
+0.576 0.200 0.918 rg 388.85 543.89 166.43 3.00 re f
+BT /F2 9 Tf 0.494 0.133 0.808 rg 396.85 528.89 Td (Protected API Routes) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 396.85 516.89 Td (All sensitive inventory and sales endpoints) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 396.85 506.76 Td (require valid Bearer JWT tokens in authorization) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 396.85 496.64 Td (headers. Unauthenticated requests are rejected) Tj ET
+BT /F1 7.5 Tf 0.278 0.333 0.412 rg 396.85 486.51 Td (immediately.) Tj ET
+0.008 0.518 0.780 rg 40.00 451.89 3.50 13.00 re f
+BT /F2 11 Tf 0.059 0.090 0.165 rg 50.00 453.89 Td (7. Quick Setup & Installation Guide) Tj ET
+1.000 1.000 1.000 rg 1 w 0.886 0.910 0.941 RG 40.00 342.89 515.28 95.00 re B
+0.059 0.090 0.165 rg 52.00 409.89 20.00 20.00 re f
+BT /F2 9 Tf 1.000 1.000 1.000 rg 59.00 423.89 Td (1) Tj ET
+BT /F2 8.5 Tf 0.059 0.090 0.165 rg 80.00 421.89 Td (Database Initialization \(PostgreSQL\):) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 80.00 409.89 Td (Run CREATE DATABASE pharmacy_db; in psql, then import database.sql to set up tables and sample data.) Tj ET
+0.059 0.090 0.165 rg 52.00 381.89 20.00 20.00 re f
+BT /F2 9 Tf 1.000 1.000 1.000 rg 59.00 395.89 Td (2) Tj ET
+BT /F2 8.5 Tf 0.059 0.090 0.165 rg 80.00 393.89 Td (Backend Server Setup:) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 80.00 381.89 Td (Navigate to cd backend, install dependencies with npm install, set .env credentials, and start via npm start \(Port 5000\).) Tj ET
+0.059 0.090 0.165 rg 52.00 353.89 20.00 20.00 re f
+BT /F2 9 Tf 1.000 1.000 1.000 rg 59.00 367.89 Td (3) Tj ET
+BT /F2 8.5 Tf 0.059 0.090 0.165 rg 80.00 365.89 Td (Frontend Application Launch:) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 80.00 353.89 Td (Navigate to cd frontend, run npm install, then launch with npm run dev. Open http://localhost:3000 in your browser.) Tj ET
+0.937 0.965 1.000 rg 1 w 0.749 0.859 0.996 RG 40.00 296.89 515.28 34.00 re B
+BT /F2 9 Tf 0.118 0.251 0.686 rg 54.00 310.89 Td (Default Demo Credentials for Instant Testing:) Tj ET
+BT /F2 9 Tf 0.059 0.090 0.165 rg 300.00 310.89 Td (Username: admin   |   Password: eyerus1234) Tj ET
+1 w 0.886 0.910 0.941 RG 40.00 44.00 m 555.28 44.00 l S
+BT /F1 8 Tf 0.580 0.639 0.722 rg 40.00 32.00 Td (Pharmacy Management System • Platform Overview & Technical Architecture) Tj ET
+BT /F2 8 Tf 0.392 0.455 0.545 rg 505.28 32.00 Td (Page 3 / 3) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 10 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000134 00000 n 
+0000000231 00000 n 
+0000000333 00000 n 
+0000000438 00000 n 
+0000007490 00000 n 
+0000007642 00000 n 
+0000016351 00000 n 
+0000016503 00000 n 
+0000023681 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R >>
+startxref
+23835
+%%EOF
