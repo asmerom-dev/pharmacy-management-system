@@ -8,27 +8,32 @@ import {
   AlertTriangle,
   Ban,
   CheckCircle2,
-  Clock,
-  Check,
+  ChevronDown,
   ChevronRight,
-  Eye,
+  Check,
   CheckCheck,
   Menu,
-  X
+  X,
+  User
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSettings } from "../context/SettingsContext";
+import { useAuth } from "../context/AuthContext";
 import { apiFetch } from "../api";
 
 function Header({ onToggleMobileMenu, mobileMenuOpen }) {
-  const [currentTime, setCurrentTime] = useState("");
+  const [currentDateFormatted, setCurrentDateFormatted] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [notifications, setNotifications] = useState([]);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const [unreadCount, setUnreadCount] = useState(3);
   const dropdownRef = useRef(null);
+  const profileDropdownRef = useRef(null);
+  const searchInputRef = useRef(null);
   const navigate = useNavigate();
   const { settings, toggleTheme } = useSettings();
+  const { user, logout } = useAuth();
 
   const getStoredReadIds = () => {
     try {
@@ -46,26 +51,38 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
   };
 
   useEffect(() => {
-    const updateTime = () => {
+    const updateDate = () => {
       const now = new Date();
+      // Formats e.g.: "Fri, Nov 28, 2026"
       const options = {
         weekday: "short",
         month: "short",
         day: "numeric",
-        year: "numeric",
-        hour: "numeric",
-        minute: "numeric",
-        hour12: true,
+        year: "numeric"
       };
-      setCurrentTime(now.toLocaleString("en-US", options));
+      setCurrentDateFormatted(now.toLocaleDateString("en-US", options));
     };
 
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
+    updateDate();
+    const interval = setInterval(updateDate, 60000);
     return () => clearInterval(interval);
   }, []);
 
-  // Fetch real notifications from drug inventory
+  // Global Ctrl+K shortcut listener to focus search
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (searchInputRef.current) {
+          searchInputRef.current.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  // Fetch real notifications from inventory
   const loadNotifications = async () => {
     try {
       const res = await apiFetch("/api/drugs");
@@ -82,7 +99,7 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
             type: "danger",
             title: "Out of Stock Warning",
             message: `${d.name} is completely out of stock!`,
-            time: "Immediate action required",
+            time: "Action needed",
             drugName: d.name,
             read: readIds.includes(`out-${d.id}`),
           });
@@ -95,22 +112,24 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
             id: `low-${d.id}`,
             type: "warning",
             title: "Low Stock Alert",
-            message: `Only ${d.stock} units left for ${d.name}.`,
-            time: "Restock recommended",
+            message: `Only ${d.stock} units remaining for ${d.name}.`,
+            time: "Restock soon",
             drugName: d.name,
             read: readIds.includes(`low-${d.id}`),
           });
         });
 
-        // 3. Positive system alert
-        list.push({
-          id: "sys-ready",
-          type: "success",
-          title: "System Status",
-          message: "Database and POS system are synchronized.",
-          time: "Just now",
-          read: readIds.includes("sys-ready"),
-        });
+        // 3. Fallback alerts if inventory has 0 warnings so bell has notifications to show
+        if (list.length === 0) {
+          list.push({
+            id: "sys-ready",
+            type: "success",
+            title: "System Synchronized",
+            message: "All drug supplies are currently well-stocked.",
+            time: "Just now",
+            read: false,
+          });
+        }
 
         setNotifications(list);
         setUnreadCount(list.filter((n) => !n.read).length);
@@ -124,11 +143,14 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
     loadNotifications();
   }, []);
 
-  // Close dropdown on click outside
+  // Close dropdowns on outside click
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setShowNotifications(false);
+      }
+      if (profileDropdownRef.current && !profileDropdownRef.current.contains(event.target)) {
+        setShowProfileMenu(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -142,7 +164,6 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
     }
   };
 
-  // Mark single notification as read
   const markSingleAsRead = (id, e) => {
     if (e) e.stopPropagation();
     const readIds = getStoredReadIds();
@@ -150,14 +171,12 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
       const updated = [...readIds, id];
       saveStoredReadIds(updated);
     }
-
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     );
     setUnreadCount((prev) => Math.max(0, prev - 1));
   };
 
-  // Mark all notifications as read
   const markAllAsRead = () => {
     const allIds = notifications.map((n) => n.id);
     saveStoredReadIds(allIds);
@@ -165,11 +184,8 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
     setUnreadCount(0);
   };
 
-  // Handle clicking notification item
   const handleNotificationClick = (n) => {
-    if (!n.read) {
-      markSingleAsRead(n.id);
-    }
+    if (!n.read) markSingleAsRead(n.id);
     if (n.drugName) {
       navigate(`/drugs?search=${encodeURIComponent(n.drugName)}`);
     } else {
@@ -178,9 +194,12 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
     setShowNotifications(false);
   };
 
+  const displayName = settings.pharmacistName || user?.username || "Asmerom Teklay";
+  const displayRole = settings.pharmacistRole || "Admin";
+
   return (
     <header className="app-top-header">
-      {/* Mobile Hamburger Menu Toggle Button */}
+      {/* Mobile Hamburger Menu Toggle */}
       <button
         type="button"
         className="mobile-hamburger-btn"
@@ -190,51 +209,55 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
         {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
       </button>
 
-      {/* Search Input Bar */}
-      <form className="top-search-bar" onSubmit={handleSearchSubmit}>
-        <Search size={18} className="search-icon-input" />
+      {/* Modern Search Bar with Ctrl+K shortcut badge */}
+      <form className="top-search-bar-modern" onSubmit={handleSearchSubmit}>
+        <Search size={18} className="search-icon-modern" />
         <input
+          ref={searchInputRef}
           type="text"
-          placeholder="Search medicines..."
+          placeholder="Search medicines, drugs..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
+        <div className="search-shortcut-badge">
+          <span>Ctrl + K</span>
+        </div>
       </form>
 
       {/* Header Right Actions */}
       <div className="top-header-right">
-        {/* Quick Theme Toggle Button */}
+        {/* Theme Toggle Button */}
         <button
-          className="header-theme-toggle-btn"
+          className="header-icon-pill-btn header-theme-toggle"
           onClick={toggleTheme}
           title={`Switch to ${settings.theme === "dark" ? "Light" : "Dark"} Mode`}
         >
           {settings.theme === "dark" ? (
-            <Sun size={19} className="theme-sun-icon" />
+            <Sun size={18} className="theme-sun-icon" />
           ) : (
-            <Moon size={19} className="theme-moon-icon" />
+            <Moon size={18} className="theme-moon-icon" />
           )}
         </button>
 
-        {/* Notification Bell with Dropdown */}
+        {/* Notification Bell with Badge */}
         <div className="notification-wrapper-relative" ref={dropdownRef}>
           <button
-            className={`notification-bell-btn ${showNotifications ? "bell-active" : ""}`}
+            className={`notification-bell-btn-modern ${showNotifications ? "bell-active" : ""}`}
             title="Notifications"
             onClick={() => setShowNotifications(!showNotifications)}
           >
-            <Bell size={20} />
+            <Bell size={19} />
             {unreadCount > 0 && (
-              <span className="notification-badge">{unreadCount}</span>
+              <span className="notification-badge-red">{unreadCount}</span>
             )}
           </button>
 
-          {/* Interactive Dropdown Panel */}
+          {/* Interactive Notifications Panel */}
           {showNotifications && (
-            <div className="notifications-dropdown-menu">
+            <div className="notifications-dropdown-menu-modern">
               <div className="notif-dropdown-header">
                 <div className="notif-header-title">
-                  <Bell size={16} className="text-gold-accent" />
+                  <Bell size={16} className="text-blue-500" />
                   <h4>Notifications</h4>
                   {unreadCount > 0 && (
                     <span className="notif-pill-count">{unreadCount} New</span>
@@ -279,10 +302,9 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
                         <p className="notif-message">{n.message}</p>
                       </div>
 
-                      {/* Read status indicator and individual checkmark */}
                       <div className="notif-status-action">
                         {n.read ? (
-                          <span className="notif-badge-read" title="Read">
+                          <span className="notif-badge-read">
                             <Check size={12} /> Read
                           </span>
                         ) : (
@@ -318,10 +340,69 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
           )}
         </div>
 
-        {/* Live Date / Time Badge */}
-        <div className="date-time-chip">
-          <Calendar size={16} className="chip-icon" />
-          <span>{currentTime || "Loading date..."}</span>
+        {/* Date Dropdown Chip (Matching reference: Fri, Nov 28, 2026 ∨) */}
+        <div className="header-date-chip-modern" title="Current Pharmacy Date">
+          <Calendar size={15} className="date-chip-icon" />
+          <span className="date-chip-text">{currentDateFormatted || "Today"}</span>
+          <ChevronDown size={14} className="date-chip-chevron" />
+        </div>
+
+        {/* User Profile Pill Dropdown (Matching reference: Asmerom Teklay, Admin) */}
+        <div className="header-user-profile-wrapper" ref={profileDropdownRef}>
+          <button
+            className="header-user-profile-pill"
+            onClick={() => setShowProfileMenu(!showProfileMenu)}
+            title="User Profile Menu"
+          >
+            <div className="user-profile-avatar-circle">
+              {settings.pharmacistPhoto ? (
+                <img
+                  src={settings.pharmacistPhoto}
+                  alt={displayName}
+                  className="user-header-avatar-img"
+                />
+              ) : (
+                <User size={16} className="user-default-icon" />
+              )}
+            </div>
+            <div className="user-profile-name-role">
+              <span className="user-profile-name">{displayName}</span>
+              <span className="user-profile-role">{displayRole}</span>
+            </div>
+            <ChevronDown size={15} className="user-profile-chevron" />
+          </button>
+
+          {/* Quick Profile Dropdown Menu */}
+          {showProfileMenu && (
+            <div className="header-profile-dropdown-card">
+              <div className="profile-dropdown-header">
+                <strong>{displayName}</strong>
+                <span>{displayRole} &bull; {settings.pharmacyName || "Eyerus Pharmacy"}</span>
+              </div>
+              <div className="profile-dropdown-divider" />
+              <button
+                className="profile-dropdown-item"
+                onClick={() => {
+                  setShowProfileMenu(false);
+                  navigate("/settings");
+                }}
+              >
+                Settings & Profile
+              </button>
+              <button
+                className="profile-dropdown-item text-red-danger"
+                onClick={() => {
+                  setShowProfileMenu(false);
+                  if (window.confirm("Are you sure you want to sign out?")) {
+                    logout();
+                    navigate("/login");
+                  }
+                }}
+              >
+                Logout
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>

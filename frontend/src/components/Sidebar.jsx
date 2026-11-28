@@ -6,8 +6,9 @@ import {
   TrendingUp,
   Settings,
   LogOut,
-  ChevronDown,
-  X
+  X,
+  Activity,
+  Plus
 } from "lucide-react";
 import { useSettings } from "../context/SettingsContext";
 import { useAuth } from "../context/AuthContext";
@@ -28,47 +29,45 @@ function Sidebar({ mobileOpen, onClose }) {
     if (onClose) onClose();
   };
 
+  const pharmacyDisplayName = settings.pharmacyName || user?.pharmacy_name || "Eyerus Pharmacy";
+  const pharmacyTagline = settings.tagline || "Health Today, Better Tomorrow";
+
   return (
     <aside className={`app-sidebar ${mobileOpen ? "sidebar-mobile-open" : ""}`}>
-      {/* Brand Logo & Header */}
+      {/* Brand Header */}
       <div className="sidebar-brand-container">
         <div className="sidebar-brand-header-flex">
-          <div className="brand-logo-badge">
-            {/* Golden Medical Cross with Leaf SVG */}
-            <svg viewBox="0 0 44 44" className="brand-cross-svg" fill="none">
-              <path
-                d="M16 4C16 2.89543 16.8954 2 18 2H26C27.1046 2 28 2.89543 28 4V16H40C41.1046 16 42 16.8954 42 18V26C42 27.1046 41.1046 28 40 28H28V40C28 41.1046 27.1046 42 26 42H18C16.8954 42 16 41.1046 16 40V28H4C2.89543 28 2 27.1046 2 26V18C2 16.8954 2.89543 16 4 16H16V4Z"
-                fill="url(#goldGradient)"
-              />
-              <path
-                d="M22 10C24 14 31 16 33 24C34 28 30 33 25 33C21 33 17 30 18 26C19 22 21 16 22 10Z"
-                fill="#10B981"
-              />
-              <path
-                d="M22 18C24 22 28 25 29 28"
-                stroke="#047857"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-              <defs>
-                <linearGradient id="goldGradient" x1="2" y1="2" x2="42" y2="42" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#FDE68A" />
-                  <stop offset="0.4" stopColor="#F59E0B" />
-                  <stop offset="1" stopColor="#D97706" />
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
-          <div className="brand-text-block">
-            <h1 className="brand-name">
-              {settings.pharmacyName || "Eyerus Pharmacy"}
-            </h1>
-            <p className="brand-tagline">
-              {settings.tagline || "Health Today, Better Tomorrow"}
-            </p>
+          {/* Modern 3D Glowing Pill Badge */}
+          <div className="brand-logo-badge-modern">
+            <div className="pill-badge-glow-ring">
+              <svg viewBox="0 0 36 36" className="brand-pill-svg" fill="none">
+                <defs>
+                  <linearGradient id="pillGradGreen" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#10B981" />
+                    <stop offset="100%" stopColor="#059669" />
+                  </linearGradient>
+                  <linearGradient id="pillGradBlue" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#38BDF8" />
+                    <stop offset="100%" stopColor="#2563EB" />
+                  </linearGradient>
+                </defs>
+                {/* 3D Pill Capsule Angled */}
+                <g transform="rotate(-35 18 18)">
+                  <rect x="11" y="6" width="14" height="12" rx="7" fill="url(#pillGradGreen)" />
+                  <rect x="11" y="18" width="14" height="12" rx="7" fill="url(#pillGradBlue)" />
+                  <line x1="11" y1="18" x2="25" y2="18" stroke="#FFFFFF" strokeWidth="1.2" opacity="0.8" />
+                  <circle cx="15" cy="11" r="2" fill="#FFFFFF" opacity="0.5" />
+                </g>
+              </svg>
+            </div>
           </div>
 
-          {/* Mobile drawer close button */}
+          <div className="brand-text-block">
+            <h1 className="brand-name">{pharmacyDisplayName}</h1>
+            <p className="brand-tagline">{pharmacyTagline}</p>
+          </div>
+
+          {/* Mobile Close Button */}
           <button
             type="button"
             className="btn-sidebar-mobile-close"
@@ -90,7 +89,7 @@ function Sidebar({ mobileOpen, onClose }) {
             `nav-item-link ${isActive ? "nav-item-active" : ""}`
           }
         >
-          <LayoutDashboard size={20} className="nav-item-icon" />
+          <LayoutDashboard size={19} className="nav-item-icon" />
           <span>Dashboard</span>
         </NavLink>
 
@@ -101,7 +100,7 @@ function Sidebar({ mobileOpen, onClose }) {
             `nav-item-link ${isActive ? "nav-item-active" : ""}`
           }
         >
-          <Pill size={20} className="nav-item-icon" />
+          <Pill size={19} className="nav-item-icon" />
           <span>Inventory / All Drugs</span>
         </NavLink>
 
@@ -112,7 +111,7 @@ function Sidebar({ mobileOpen, onClose }) {
             `nav-item-link ${isActive ? "nav-item-active" : ""}`
           }
         >
-          <ShoppingCart size={20} className="nav-item-icon" />
+          <ShoppingCart size={19} className="nav-item-icon" />
           <span>Sell Medicine (POS)</span>
         </NavLink>
 
@@ -123,7 +122,7 @@ function Sidebar({ mobileOpen, onClose }) {
             `nav-item-link ${isActive ? "nav-item-active" : ""}`
           }
         >
-          <TrendingUp size={20} className="nav-item-icon" />
+          <TrendingUp size={19} className="nav-item-icon" />
           <span>Daily Sales & Reports</span>
         </NavLink>
 
@@ -134,53 +133,40 @@ function Sidebar({ mobileOpen, onClose }) {
             `nav-item-link ${isActive ? "nav-item-active" : ""}`
           }
         >
-          <Settings size={20} className="nav-item-icon" />
+          <Settings size={19} className="nav-item-icon" />
           <span>Settings</span>
         </NavLink>
       </nav>
 
-      {/* Footer Profile & Logout */}
+      {/* Bottom Panel: Pharmacy Status & Logout */}
       <div className="sidebar-bottom-panel">
-        <div className="user-profile-badge">
-          <div className="user-avatar-circle">
-            {settings.pharmacistPhoto ? (
-              <img
-                src={settings.pharmacistPhoto}
-                alt={settings.pharmacistName}
-                className="user-custom-avatar-img"
+        {/* Pharmacy Status Card (Matching reference) */}
+        <div className="pharmacy-status-card">
+          <div className="status-cross-badge">
+            <svg viewBox="0 0 24 24" className="cross-svg" fill="none">
+              <rect width="24" height="24" rx="6" fill="#10B981" />
+              <path
+                d="M12 7V17M7 12H17"
+                stroke="#FFFFFF"
+                strokeWidth="2.5"
+                strokeLinecap="round"
               />
-            ) : (
-              <svg viewBox="0 0 36 36" fill="none" className="avatar-doctor-svg">
-                <circle cx="18" cy="18" r="18" fill="#047857" />
-                <circle cx="18" cy="13" r="6" fill="#FDE68A" />
-                <path
-                  d="M7 32C7 26 12 23 18 23C24 23 29 26 29 32"
-                  fill="#10B981"
-                />
-                <path
-                  d="M15 24V28M21 24V28M15 28C15 29.6 16.3 31 18 31C19.7 31 21 29.6 21 28"
-                  stroke="#FDE68A"
-                  strokeWidth="1.2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            )}
+            </svg>
           </div>
-          <div className="user-info-text">
-            <h4 className="user-name">
-              {settings.pharmacistName || "Eyerus Gebremariam"}
-            </h4>
-            <span className="user-role">
-              {settings.pharmacistRole || "Chief Pharmacist"}
-            </span>
+          <div className="status-info-text">
+            <h4 className="status-pharmacy-name">{pharmacyDisplayName}</h4>
+            <div className="status-online-indicator">
+              <span className="pulsing-green-dot" />
+              <span className="online-label">Online</span>
+            </div>
           </div>
-          <ChevronDown size={16} className="user-dropdown-arrow" />
         </div>
 
+        {/* Sleek Logout Button */}
         <button
-          className="btn-logout-sidebar"
+          className="btn-logout-sidebar-modern"
           onClick={handleLogout}
-          title="Sign out of Owner Portal"
+          title="Sign out of Pharmacy Portal"
         >
           <LogOut size={16} />
           <span>Logout</span>

@@ -5,19 +5,24 @@ import {
   Pill,
   Plus,
   Search,
-  Edit2,
+  Edit3,
   Trash2,
-  AlertCircle,
-  CheckCircle,
-  Filter,
+  AlertTriangle,
+  CheckCircle2,
   XCircle,
+  Filter,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Boxes,
+  Calendar,
+  Sparkles,
+  RefreshCw,
+  X
 } from "lucide-react";
 import AddDrugModal from "./AddDrugModal";
 
 function AllDrugs() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [drugs, setDrugs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState(searchParams.get("search") || "");
@@ -49,11 +54,11 @@ function AllDrugs() {
 
   useEffect(() => {
     const q = searchParams.get("search");
-    if (q) setSearchTerm(q);
+    if (q !== null) setSearchTerm(q);
   }, [searchParams]);
 
   const handleDelete = async (id, name) => {
-    if (window.confirm(`Are you sure you want to delete "${name}"?`)) {
+    if (window.confirm(`Are you sure you want to delete "${name}" from inventory?`)) {
       try {
         const res = await apiFetch(`/api/drugs/${id}`, { method: "DELETE" });
         if (res.ok) {
@@ -70,11 +75,17 @@ function AllDrugs() {
   // Categories list
   const categories = ["All", ...new Set(drugs.map((d) => d.category).filter(Boolean))];
 
+  // Quick counts
+  const totalCount = drugs.length;
+  const inStockCount = drugs.filter((d) => d.stock > 20).length;
+  const lowStockCount = drugs.filter((d) => d.stock > 0 && d.stock <= 20).length;
+  const outOfStockCount = drugs.filter((d) => d.stock === 0).length;
+
   // Filtering
   const filteredDrugs = drugs.filter((drug) => {
     const matchesSearch =
       drug.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      drug.category.toLowerCase().includes(searchTerm.toLowerCase());
+      (drug.category && drug.category.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesCategory =
       selectedCategory === "All" || drug.category === selectedCategory;
 
@@ -97,187 +108,385 @@ function AllDrugs() {
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedDrugs = filteredDrugs.slice(startIndex, startIndex + itemsPerPage);
 
+  const formatETB = (val) => {
+    return new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(parseFloat(val) || 0);
+  };
+
   const getStatusBadge = (stock) => {
     if (stock === 0) {
-      return <span className="status-badge status-out">● Out of Stock</span>;
+      return (
+        <span className="modern-status-badge badge-out">
+          <span className="badge-pulsing-dot dot-out" />
+          Out of Stock
+        </span>
+      );
     }
     if (stock <= 20) {
-      return <span className="status-badge status-low">● Low Stock</span>;
+      return (
+        <span className="modern-status-badge badge-low">
+          <span className="badge-pulsing-dot dot-low" />
+          Low Stock ({stock})
+        </span>
+      );
     }
-    return <span className="status-badge status-in">● In Stock</span>;
+    return (
+      <span className="modern-status-badge badge-in">
+        <span className="badge-pulsing-dot dot-in" />
+        In Stock
+      </span>
+    );
+  };
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return "N/A";
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric"
+    });
   };
 
   return (
-    <div className="inventory-view-page">
-      {/* Header Bar */}
-      <div className="inventory-top-header">
-        <div className="inventory-heading-wrapper">
-          <div className="inventory-icon-badge">
-            <Pill size={22} className="text-white" />
+    <div className="modern-inventory-page">
+      {/* Page Header */}
+      <div className="modern-page-header">
+        <div className="header-title-flex">
+          <div className="header-icon-badge-blue">
+            <Pill size={24} className="text-white" />
           </div>
           <div>
-            <h2 className="main-page-title">Inventory / All Drugs</h2>
-            <p className="main-page-subtitle">Manage your medicine stock</p>
+            <h1 className="modern-header-title">Inventory / All Drugs</h1>
+            <p className="modern-header-subtitle">
+              Manage stock levels, pricing, category classifications, and expiration dates.
+            </p>
           </div>
         </div>
 
-        <button
-          className="btn-add-drug-green"
-          onClick={() => {
-            setEditingDrug(null);
-            setIsModalOpen(true);
-          }}
-        >
-          <Plus size={18} />
-          <span>Add New Drug</span>
-        </button>
+        <div className="header-actions-group">
+          <button
+            className="btn-primary-gradient"
+            onClick={() => {
+              setEditingDrug(null);
+              setIsModalOpen(true);
+            }}
+          >
+            <Plus size={18} />
+            <span>Add New Drug</span>
+          </button>
+        </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="inventory-filter-bar">
-        <div className="search-filter-input-wrap">
-          <Search size={18} className="filter-search-icon" />
+      {/* Quick Summary Metric Pills */}
+      <div className="inventory-summary-cards-row">
+        <div
+          className={`summary-pill-card ${selectedStatus === "All" ? "summary-pill-active" : ""}`}
+          onClick={() => {
+            setSelectedStatus("All");
+            setCurrentPage(1);
+          }}
+        >
+          <div className="summary-pill-icon bg-blue-100 text-blue-600">
+            <Boxes size={18} />
+          </div>
+          <div className="summary-pill-text">
+            <span className="summary-pill-num">{totalCount}</span>
+            <span className="summary-pill-label">Total Medicines</span>
+          </div>
+        </div>
+
+        <div
+          className={`summary-pill-card ${selectedStatus === "In Stock" ? "summary-pill-active" : ""}`}
+          onClick={() => {
+            setSelectedStatus("In Stock");
+            setCurrentPage(1);
+          }}
+        >
+          <div className="summary-pill-icon bg-emerald-100 text-emerald-600">
+            <CheckCircle2 size={18} />
+          </div>
+          <div className="summary-pill-text">
+            <span className="summary-pill-num">{inStockCount}</span>
+            <span className="summary-pill-label">In Stock (&gt;20)</span>
+          </div>
+        </div>
+
+        <div
+          className={`summary-pill-card ${selectedStatus === "Low Stock" ? "summary-pill-active" : ""}`}
+          onClick={() => {
+            setSelectedStatus("Low Stock");
+            setCurrentPage(1);
+          }}
+        >
+          <div className="summary-pill-icon bg-amber-100 text-amber-600">
+            <AlertTriangle size={18} />
+          </div>
+          <div className="summary-pill-text">
+            <span className="summary-pill-num">{lowStockCount}</span>
+            <span className="summary-pill-label">Low Stock (1-20)</span>
+          </div>
+        </div>
+
+        <div
+          className={`summary-pill-card ${selectedStatus === "Out of Stock" ? "summary-pill-active" : ""}`}
+          onClick={() => {
+            setSelectedStatus("Out of Stock");
+            setCurrentPage(1);
+          }}
+        >
+          <div className="summary-pill-icon bg-rose-100 text-rose-600">
+            <XCircle size={18} />
+          </div>
+          <div className="summary-pill-text">
+            <span className="summary-pill-num">{outOfStockCount}</span>
+            <span className="summary-pill-label">Out of Stock</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Modern Filter & Search Toolbar */}
+      <div className="modern-toolbar-card">
+        {/* Search Bar */}
+        <div className="toolbar-search-wrap">
+          <Search size={18} className="toolbar-search-icon" />
           <input
             type="text"
-            placeholder="Search by name..."
+            placeholder="Search by drug name, active ingredient or category..."
             value={searchTerm}
             onChange={(e) => {
               setSearchTerm(e.target.value);
               setCurrentPage(1);
             }}
           />
+          {searchTerm && (
+            <button
+              className="toolbar-search-clear"
+              onClick={() => {
+                setSearchTerm("");
+                setSearchParams({});
+                setCurrentPage(1);
+              }}
+            >
+              <X size={15} />
+            </button>
+          )}
         </div>
 
-        <div className="dropdowns-filter-wrap">
-          <select
-            value={selectedCategory}
-            onChange={(e) => {
-              setSelectedCategory(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="filter-select-custom"
-          >
-            <option value="All">All Categories</option>
-            {categories
-              .filter((c) => c !== "All")
-              .map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-          </select>
+        {/* Filter Dropdowns */}
+        <div className="toolbar-filters-wrap">
+          <div className="custom-select-box">
+            <Filter size={15} className="select-left-icon" />
+            <select
+              value={selectedCategory}
+              onChange={(e) => {
+                setSelectedCategory(e.target.value);
+                setCurrentPage(1);
+              }}
+            >
+              <option value="All">All Categories</option>
+              {categories
+                .filter((c) => c !== "All")
+                .map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+            </select>
+          </div>
 
-          <select
-            value={selectedStatus}
-            onChange={(e) => {
-              setSelectedStatus(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="filter-select-custom"
+          <div className="custom-select-box">
+            <select
+              value={selectedStatus}
+              onChange={(e) => {
+                setSelectedStatus(e.target.value);
+                setCurrentPage(1);
+              }}
+            >
+              <option value="All">All Stock Statuses</option>
+              <option value="In Stock">In Stock (&gt;20)</option>
+              <option value="Low Stock">Low Stock (1-20)</option>
+              <option value="Out of Stock">Out of Stock (0)</option>
+            </select>
+          </div>
+
+          <button
+            className="btn-refresh-icon"
+            onClick={fetchDrugs}
+            title="Refresh Inventory"
           >
-            <option value="All">All Status</option>
-            <option value="In Stock">In Stock</option>
-            <option value="Low Stock">Low Stock</option>
-            <option value="Out of Stock">Out of Stock</option>
-          </select>
+            <RefreshCw size={16} />
+          </button>
         </div>
       </div>
 
-      {/* Drugs Table */}
-      <div className="inventory-table-card">
-        <table className="inventory-table">
-          <thead>
-            <tr>
-              <th style={{ width: "45px" }}>#</th>
-              <th>Drug Name</th>
-              <th>Category</th>
-              <th>Stock</th>
-              <th>Unit Price</th>
-              <th>Expiry Date</th>
-              <th>Status</th>
-              <th style={{ textAlign: "center", width: "110px" }}>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan="8" className="table-empty-notice">
-                  Loading medications...
-                </td>
-              </tr>
-            ) : paginatedDrugs.length === 0 ? (
-              <tr>
-                <td colSpan="8" className="table-empty-notice">
-                  No medications found matching your criteria.
-                </td>
-              </tr>
-            ) : (
-              paginatedDrugs.map((drug, index) => (
-                <tr key={drug.id} className="table-row-hover">
-                  <td className="row-index">{startIndex + index + 1}</td>
-                  <td className="font-semibold text-slate-800">{drug.name}</td>
-                  <td className="text-slate-600">{drug.category}</td>
-                  <td className="font-semibold">{drug.stock}</td>
-                  <td className="font-semibold text-emerald-800">
-                    ETB {parseFloat(drug.price).toFixed(2)}
-                  </td>
-                  <td className="text-slate-600">
-                    {drug.expiry_date || "2027-06-30"}
-                  </td>
-                  <td>{getStatusBadge(drug.stock)}</td>
-                  <td>
-                    <div className="action-buttons-cell">
-                      <button
-                        className="btn-action-edit"
-                        title="Edit"
-                        onClick={() => {
-                          setEditingDrug(drug);
-                          setIsModalOpen(true);
-                        }}
-                      >
-                        <Edit2 size={15} />
-                      </button>
-                      <button
-                        className="btn-action-delete"
-                        title="Delete"
-                        onClick={() => handleDelete(drug.id, drug.name)}
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-
-        {/* Table Footer / Pagination */}
-        <div className="table-pagination-footer">
-          <span className="pagination-info-text">
-            Showing {totalEntries === 0 ? 0 : startIndex + 1} to{" "}
-            {Math.min(startIndex + itemsPerPage, totalEntries)} of {totalEntries}{" "}
-            entries
-          </span>
-
-          <div className="pagination-controls">
-            <button
-              className="page-nav-arrow"
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={currentPage === 1}
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <span className="page-number-active">{currentPage}</span>
-            <button
-              className="page-nav-arrow"
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              disabled={currentPage >= totalPages}
-            >
-              <ChevronRight size={16} />
-            </button>
+      {/* Modern Table Container */}
+      <div className="modern-table-card">
+        {loading ? (
+          <div className="table-loading-container">
+            <div className="loading-spinner-modern" />
+            <p>Loading medications...</p>
           </div>
-        </div>
+        ) : filteredDrugs.length === 0 ? (
+          <div className="table-empty-state">
+            <Pill size={40} className="empty-state-icon" />
+            <h3>No medicines found</h3>
+            <p>Try adjusting your search keywords or category filters.</p>
+            {(searchTerm || selectedCategory !== "All" || selectedStatus !== "All") && (
+              <button
+                className="btn-clear-all-filters"
+                onClick={() => {
+                  setSearchTerm("");
+                  setSelectedCategory("All");
+                  setSelectedStatus("All");
+                  setSearchParams({});
+                }}
+              >
+                Clear Filters
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="table-responsive-wrapper">
+            <table className="modern-data-table">
+              <thead>
+                <tr>
+                  <th style={{ width: "50px" }}>#</th>
+                  <th>Medicine Name</th>
+                  <th>Category</th>
+                  <th>Stock Available</th>
+                  <th>Unit Price</th>
+                  <th>Expiry Date</th>
+                  <th>Status</th>
+                  <th style={{ textAlign: "center", width: "120px" }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedDrugs.map((drug, index) => {
+                  const stockMax = Math.max(100, drug.stock);
+                  const stockPct = Math.min(100, Math.round((drug.stock / stockMax) * 100));
+                  let barColorClass = "bar-green";
+                  if (drug.stock === 0) barColorClass = "bar-red";
+                  else if (drug.stock <= 20) barColorClass = "bar-amber";
+
+                  return (
+                    <tr key={drug.id} className="modern-table-row">
+                      <td className="row-index-cell">
+                        {startIndex + index + 1}
+                      </td>
+                      <td className="row-drug-name-cell">
+                        <div className="drug-name-avatar-wrap">
+                          <div className="drug-mini-pill-icon">
+                            <Pill size={15} />
+                          </div>
+                          <div>
+                            <span className="drug-primary-name">{drug.name}</span>
+                            {drug.generic_name && (
+                              <span className="drug-generic-subtext">{drug.generic_name}</span>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span className="category-pill-tag">
+                          {drug.category || "General"}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="stock-level-cell-wrap">
+                          <span className="stock-number-bold">{drug.stock}</span>
+                          <div className="stock-mini-progress-track">
+                            <div
+                              className={`stock-mini-progress-fill ${barColorClass}`}
+                              style={{ width: `${drug.stock === 0 ? 0 : Math.max(8, stockPct)}%` }}
+                            />
+                          </div>
+                        </div>
+                      </td>
+                      <td className="price-bold-cell">
+                        {formatETB(drug.price)} <span className="currency-label">ETB</span>
+                      </td>
+                      <td className="date-cell">
+                        <div className="expiry-date-flex">
+                          <Calendar size={13} className="text-slate-400" />
+                          <span>{formatDate(drug.expiry_date)}</span>
+                        </div>
+                      </td>
+                      <td>{getStatusBadge(drug.stock)}</td>
+                      <td className="actions-cell">
+                        <div className="table-action-buttons-wrap">
+                          <button
+                            className="btn-action-round btn-edit-hover"
+                            title="Edit Medication"
+                            onClick={() => {
+                              setEditingDrug(drug);
+                              setIsModalOpen(true);
+                            }}
+                          >
+                            <Edit3 size={15} />
+                          </button>
+                          <button
+                            className="btn-action-round btn-delete-hover"
+                            title="Delete Medication"
+                            onClick={() => handleDelete(drug.id, drug.name)}
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* Modern Pagination Footer */}
+        {filteredDrugs.length > 0 && (
+          <div className="table-pagination-footer">
+            <span className="pagination-info-text">
+              Showing <strong>{startIndex + 1}</strong> to{" "}
+              <strong>{Math.min(startIndex + itemsPerPage, totalEntries)}</strong> of{" "}
+              <strong>{totalEntries}</strong> medicines
+            </span>
+
+            <div className="pagination-controls-group">
+              <button
+                className="btn-pagination-nav"
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              >
+                <ChevronLeft size={16} />
+                <span>Prev</span>
+              </button>
+
+              <div className="pagination-pages-list">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                  <button
+                    key={page}
+                    className={`btn-page-number ${currentPage === page ? "page-active" : ""}`}
+                    onClick={() => setCurrentPage(page)}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                className="btn-pagination-nav"
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              >
+                <span>Next</span>
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Add / Edit Drug Modal */}
@@ -287,6 +496,7 @@ function AllDrugs() {
           setIsModalOpen(false);
           setEditingDrug(null);
         }}
+        editingDrug={editingDrug}
         onDrugAdded={() => {
           fetchDrugs();
         }}

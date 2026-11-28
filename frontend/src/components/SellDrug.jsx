@@ -12,11 +12,12 @@ import {
   Pill,
   User,
   Phone,
-  MessageSquare,
-  Copy,
-  Check,
   X,
-  AlertCircle
+  AlertCircle,
+  Receipt,
+  Sparkles,
+  Zap,
+  ArrowRight
 } from "lucide-react";
 
 function SellDrug() {
@@ -24,6 +25,7 @@ function SellDrug() {
   const [drugs, setDrugs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
   const [cart, setCart] = useState([]);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -78,6 +80,7 @@ function SellDrug() {
           {
             id: drug.id,
             name: drug.name,
+            category: drug.category,
             price: parseFloat(drug.price),
             stock: drug.stock,
             quantity: 1,
@@ -117,7 +120,8 @@ function SellDrug() {
     (sum, item) => sum + item.price * item.quantity,
     0
   );
-  const tax = subtotal * 0.15; // 15% VAT
+  const taxRatePercent = settings.taxRate !== undefined ? settings.taxRate : 15;
+  const tax = subtotal * (taxRatePercent / 100);
   const total = subtotal + tax;
 
   const handleCheckoutAndPrint = async () => {
@@ -131,7 +135,9 @@ function SellDrug() {
       setErrorMessage("");
 
       const payload = {
-        customer_name: customerName ? `${customerName.trim()}${customerPhone ? ` (${customerPhone.trim()})` : ""}` : "Walk-in Customer",
+        customer_name: customerName
+          ? `${customerName.trim()}${customerPhone ? ` (${customerPhone.trim()})` : ""}`
+          : "Walk-in Customer",
         items: cart.map((item) => ({
           drug_id: item.id,
           quantity: item.quantity,
@@ -153,7 +159,6 @@ function SellDrug() {
         `Sale completed successfully for ETB ${total.toFixed(2)}!`
       );
 
-      // Create Receipt Card Data
       const completedReceipt = {
         receiptNumber: `EP-${Date.now().toString().slice(-6)}`,
         date: new Date().toLocaleDateString("en-US", {
@@ -184,7 +189,6 @@ function SellDrug() {
       setReceiptData(completedReceipt);
       setShowReceiptModal(true);
 
-      // Trigger automatic receipt delivery based on chosen option
       if (digitalReceiptOption === "whatsapp") {
         handleSendWhatsApp(completedReceipt);
       } else if (digitalReceiptOption === "telegram") {
@@ -194,7 +198,7 @@ function SellDrug() {
       clearCart();
       setCustomerName("");
       setCustomerPhone("");
-      fetchDrugs(); // Refresh stock
+      fetchDrugs();
     } catch (err) {
       setErrorMessage(err.message);
     } finally {
@@ -223,7 +227,7 @@ function SellDrug() {
       ),
       `--------------------------------`,
       `Subtotal: ETB ${data.subtotal.toFixed(2)}`,
-      `Tax (15%): ETB ${data.tax.toFixed(2)}`,
+      `Tax (${taxRatePercent}%): ETB ${data.tax.toFixed(2)}`,
       `GRAND TOTAL: ETB ${data.total.toFixed(2)}`,
       `--------------------------------`,
       `Thank you for choosing ${data.pharmacyName}!`,
@@ -245,7 +249,7 @@ function SellDrug() {
     if (!data) return;
     const text = generateReceiptText(data);
     const phone = formatPhoneForWhatsApp(data.customerPhone);
-    const waUrl = phone 
+    const waUrl = phone
       ? `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`
       : `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
     window.open(waUrl, "_blank");
@@ -259,371 +263,384 @@ function SellDrug() {
     window.open(tgUrl, "_blank");
   };
 
-  // Highlighting matching search characters
-  const renderHighlightedName = (name, query) => {
-    if (!query) return name;
-    const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
-    const parts = name.split(regex);
-    return parts.map((part, index) =>
-      part.toLowerCase() === query.toLowerCase() ? (
-        <mark key={index} className="search-highlight-mark">
-          {part}
-        </mark>
-      ) : (
-        part
-      )
-    );
-  };
+  const categories = ["All", ...new Set(drugs.map((d) => d.category).filter(Boolean))];
 
-  // Alphabetical and Prioritized Search Filtering
+  // Filtering & Sorting
   const filteredAndSortedDrugs = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
 
     return drugs
       .filter((drug) => {
+        const matchesCategory =
+          selectedCategory === "All" || drug.category === selectedCategory;
+        if (!matchesCategory) return false;
         if (!q) return true;
-        return drug.name.toLowerCase().includes(q) || drug.category.toLowerCase().includes(q);
+        return (
+          drug.name.toLowerCase().includes(q) ||
+          (drug.category && drug.category.toLowerCase().includes(q))
+        );
       })
       .sort((a, b) => {
         if (q) {
           const aStarts = a.name.toLowerCase().startsWith(q);
           const bStarts = b.name.toLowerCase().startsWith(q);
-          // If a starts with query and b doesn't, a comes first
           if (aStarts && !bStarts) return -1;
           if (!aStarts && bStarts) return 1;
         }
-        // Default alphabetical sort (A to Z)
         return a.name.localeCompare(b.name);
       });
-  }, [drugs, searchTerm]);
+  }, [drugs, searchTerm, selectedCategory]);
+
+  const formatETB = (val) => {
+    return new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(parseFloat(val) || 0);
+  };
 
   return (
-    <div className="pos-view-page">
-      {/* Header Bar */}
-      <div className="pos-top-header">
-        <div className="pos-heading-wrapper">
-          <div className="pos-icon-badge">
-            <ShoppingCart size={22} className="text-white" />
+    <div className="modern-pos-page">
+      {/* Page Header */}
+      <div className="modern-page-header">
+        <div className="header-title-flex">
+          <div className="header-icon-badge-blue">
+            <ShoppingCart size={24} className="text-white" />
           </div>
           <div>
-            <h2 className="main-page-title">Sell Medicine (POS)</h2>
-            <p className="main-page-subtitle">Fast & Easy Billing with Smart Alphabetical Search</p>
+            <h1 className="modern-header-title">Sell Medicine (POS)</h1>
+            <p className="modern-header-subtitle">
+              Fast point-of-sale billing, live stock validation, and digital invoice dispatch.
+            </p>
           </div>
         </div>
 
-        <button
-          className="btn-print-pos-tool"
-          onClick={() => window.print()}
-          title="Print POS View"
-        >
-          <Printer size={18} />
-        </button>
-      </div>
-
-      {/* Notifications */}
-      {successMessage && (
-        <div className="pos-alert alert-success">
-          <CheckCircle2 size={18} />
-          <span>{successMessage}</span>
-        </div>
-      )}
-      {errorMessage && (
-        <div className="pos-alert alert-danger">
-          <AlertCircle size={18} />
-          <span>{errorMessage}</span>
-        </div>
-      )}
-
-      {/* Main 2-Column Responsive POS Workspace */}
-      <div className="pos-split-grid">
-        {/* Left Side: Drug Selection Catalog */}
-        <div className="pos-catalog-panel">
-          {/* Search Box */}
-          <div className="pos-search-box">
-            <Search size={18} className="pos-search-icon" />
-            <input
-              type="text"
-              placeholder="Search medicine (e.g. type 'A' for Amoxicillin, Aspirin)..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                className="btn-clear-search-x"
-                onClick={() => setSearchTerm("")}
-                title="Clear search"
-              >
-                &times;
-              </button>
-            )}
-          </div>
-
-          {/* Medicines List */}
-          <div className="pos-medicines-list">
-            {loading ? (
-              <div className="pos-loading-state">Loading medicines...</div>
-            ) : filteredAndSortedDrugs.length === 0 ? (
-              <div className="pos-loading-state">
-                No medicines found matching "{searchTerm}".
-              </div>
-            ) : (
-              filteredAndSortedDrugs.map((drug) => (
-                <div key={drug.id} className="pos-drug-card-item">
-                  <div className="pos-card-left-info">
-                    <div className="pos-pill-capsule-icon">
-                      <svg viewBox="0 0 32 32" className="pos-pill-svg" fill="none">
-                        <g transform="rotate(-45 16 16)">
-                          <rect x="8" y="10" width="8" height="12" rx="4" fill="#3B82F6" />
-                          <rect x="16" y="10" width="8" height="12" rx="4" fill="#10B981" />
-                        </g>
-                      </svg>
-                    </div>
-                    <div className="pos-drug-title-group">
-                      <h4 className="pos-drug-name">
-                        {renderHighlightedName(drug.name, searchTerm)}
-                      </h4>
-                      <div className="pos-meta-line">
-                        <span className="pos-category-sub">{drug.category}</span>
-                        <span
-                          className={`pos-stock-tag ${
-                            drug.stock === 0
-                              ? "stock-tag-out"
-                              : drug.stock <= 20
-                              ? "stock-tag-low"
-                              : "stock-tag-in"
-                          }`}
-                        >
-                          {drug.stock === 0
-                            ? "Out of Stock"
-                            : `In Stock: ${drug.stock}`}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pos-card-right-action">
-                    <span className="pos-price-label">
-                      ETB {parseFloat(drug.price).toFixed(2)}
-                    </span>
-                    <button
-                      className="btn-add-pos-plus"
-                      onClick={() => addToCart(drug)}
-                      disabled={drug.stock <= 0}
-                      title={
-                        drug.stock <= 0 ? "Out of Stock" : "Add to current bill"
-                      }
-                    >
-                      <Plus size={16} />
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Right Side: Current Bill Panel */}
-        <div className="pos-bill-panel">
-          <div className="pos-bill-header">
-            <h3>Current Bill</h3>
-            {cart.length > 0 && (
-              <button className="btn-clear-bill" onClick={clearCart}>
-                <Trash2 size={14} />
-                <span>Clear</span>
-              </button>
-            )}
-          </div>
-
-          {/* Cart Table */}
-          <div className="pos-cart-table-wrapper">
-            {cart.length === 0 ? (
-              <div className="pos-cart-empty">
-                <ShoppingCart size={36} className="empty-cart-icon" />
-                <p>Your bill is empty</p>
-                <span>Click (+) on any medication to add it</span>
-              </div>
-            ) : (
-              <table className="pos-cart-table">
-                <thead>
-                  <tr>
-                    <th>Medicine</th>
-                    <th style={{ textAlign: "center" }}>Qty</th>
-                    <th>Price</th>
-                    <th style={{ textAlign: "right" }}>Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {cart.map((item) => (
-                    <tr key={item.id}>
-                      <td className="cart-item-name">
-                        <Pill size={14} className="cart-pill-icon" />
-                        <span className="cart-item-text">{item.name}</span>
-                      </td>
-                      <td className="cart-item-qty">
-                        <div className="qty-counter-control">
-                          <button
-                            className="btn-qty-step"
-                            onClick={() => updateQuantity(item.id, -1)}
-                          >
-                            <Minus size={12} />
-                          </button>
-                          <span className="qty-number-label">
-                            {item.quantity}
-                          </span>
-                          <button
-                            className="btn-qty-step"
-                            onClick={() => updateQuantity(item.id, 1)}
-                          >
-                            <Plus size={12} />
-                          </button>
-                        </div>
-                      </td>
-                      <td className="cart-price-cell">
-                        ETB {item.price.toFixed(2)}
-                      </td>
-                      <td className="cart-total-cell">
-                        ETB {(item.price * item.quantity).toFixed(2)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-
-          {/* Customer Name */}
-          <div className="pos-customer-input-box">
-            <label>Customer Name (Optional)</label>
-            <div className="pos-customer-input-wrapper">
-              <User size={16} className="input-user-icon" />
-              <input
-                type="text"
-                placeholder="Enter customer name..."
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-              />
-            </div>
-          </div>
-
-          {/* Customer Phone Number */}
-          <div className="pos-customer-input-box" style={{ marginTop: "10px" }}>
-            <label>Customer Phone Number (for WhatsApp / Telegram Receipt)</label>
-            <div className="pos-customer-input-wrapper">
-              <Phone size={16} className="input-user-icon" />
-              <input
-                type="tel"
-                placeholder="e.g. 0911234567"
-                value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-              />
-            </div>
-          </div>
-
-          {/* Section: Digital Receipt */}
-          <div className="pos-digital-receipt-box">
-            <label className="pos-field-heading">Digital Receipt</label>
-            <div className="pos-digital-options-list">
-              <button
-                type="button"
-                className={`pos-digital-opt-pill ${digitalReceiptOption === "skip" ? "active-skip" : ""}`}
-                onClick={() => setDigitalReceiptOption("skip")}
-              >
-                <span className="pill-dot">⚪</span>
-                <span className="pill-label">Skip Digital Receipt</span>
-              </button>
-
-              <button
-                type="button"
-                className={`pos-digital-opt-pill ${digitalReceiptOption === "whatsapp" ? "active-whatsapp" : ""}`}
-                onClick={() => setDigitalReceiptOption("whatsapp")}
-              >
-                <span className="pill-dot">🟢</span>
-                <span className="pill-label">Send via WhatsApp</span>
-              </button>
-
-              <button
-                type="button"
-                className={`pos-digital-opt-pill ${digitalReceiptOption === "telegram" ? "active-telegram" : ""}`}
-                onClick={() => setDigitalReceiptOption("telegram")}
-              >
-                <span className="pill-dot">🔵</span>
-                <span className="pill-label">Send via Telegram</span>
-              </button>
-            </div>
-
-            {digitalReceiptOption === "whatsapp" && (
-              <p className="pos-digital-hint hint-wa">
-                🟢 Will automatically open WhatsApp with receipt ready to send.
-              </p>
-            )}
-            {digitalReceiptOption === "telegram" && (
-              <p className="pos-digital-hint hint-tg">
-                🔵 Will automatically open Telegram with receipt ready to send.
-              </p>
-            )}
-            {digitalReceiptOption === "skip" && (
-              <p className="pos-digital-hint hint-skip">
-                ⚪ Records sale and inventory only — no message sent.
-              </p>
-            )}
-          </div>
-
-          {/* Totals & Calculations */}
-          <div className="pos-financial-breakdown">
-            <div className="breakdown-line">
-              <span>Subtotal:</span>
-              <span className="font-semibold">ETB {subtotal.toFixed(2)}</span>
-            </div>
-            <div className="breakdown-line">
-              <span>Tax (15%):</span>
-              <span className="font-semibold">ETB {tax.toFixed(2)}</span>
-            </div>
-            <div className="pos-gold-total-banner">
-              <span className="gold-banner-label">Total:</span>
-              <span className="gold-banner-amount">
-                ETB {total.toFixed(2)}
-              </span>
-            </div>
-          </div>
-
-          {/* Checkout & Sale Button */}
+        <div className="header-actions-group">
           <button
-            className={`btn-checkout-print ${
-              digitalReceiptOption === "whatsapp"
-                ? "btn-checkout-whatsapp"
-                : digitalReceiptOption === "telegram"
-                ? "btn-checkout-telegram"
-                : "btn-checkout-skip"
-            }`}
-            disabled={cart.length === 0 || isProcessing}
-            onClick={handleCheckoutAndPrint}
+            className="btn-print-pos-tool"
+            onClick={() => window.print()}
+            title="Print POS View"
           >
-            <ShoppingCart size={18} />
-            <span>
-              {isProcessing
-                ? "Processing Sale..."
-                : digitalReceiptOption === "whatsapp"
-                ? "Complete Sale & Send WhatsApp"
-                : digitalReceiptOption === "telegram"
-                ? "Complete Sale & Send Telegram"
-                : "Complete Sale (No Message)"}
-            </span>
+            <Printer size={16} />
+            <span>Print View</span>
           </button>
         </div>
       </div>
 
-      {/* =========================================================================
-          PRINTABLE SMALL RECEIPT CARD & SMS MODAL
-          ========================================================================= */}
+      {/* Alert Messages */}
+      {successMessage && (
+        <div className="modern-banner-alert alert-success">
+          <CheckCircle2 size={18} />
+          <span>{successMessage}</span>
+          <button className="btn-close-alert" onClick={() => setSuccessMessage("")}>
+            &times;
+          </button>
+        </div>
+      )}
+      {errorMessage && (
+        <div className="modern-banner-alert alert-danger">
+          <AlertCircle size={18} />
+          <span>{errorMessage}</span>
+          <button className="btn-close-alert" onClick={() => setErrorMessage("")}>
+            &times;
+          </button>
+        </div>
+      )}
+
+      {/* Main 2-Column Split POS Workspace */}
+      <div className="pos-split-grid-modern">
+        {/* Left Side: Medicines Catalog */}
+        <div className="pos-catalog-section">
+          {/* Search & Quick Category Filters */}
+          <div className="pos-catalog-toolbar">
+            <div className="pos-search-input-wrap">
+              <Search size={18} className="pos-search-icon" />
+              <input
+                type="text"
+                placeholder="Search medicine (e.g. Paracetamol, Amoxicillin)..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  className="btn-clear-pos-search"
+                  onClick={() => setSearchTerm("")}
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+
+            {/* Category Filter Pills */}
+            <div className="pos-category-pills-scroll">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  className={`pos-category-pill-btn ${selectedCategory === cat ? "active-cat-pill" : ""}`}
+                  onClick={() => setSelectedCategory(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Medicines Grid / Cards */}
+          <div className="pos-medicines-cards-grid">
+            {loading ? (
+              <div className="pos-catalog-empty">
+                <div className="loading-spinner-modern" />
+                <p>Loading drug catalogue...</p>
+              </div>
+            ) : filteredAndSortedDrugs.length === 0 ? (
+              <div className="pos-catalog-empty">
+                <Pill size={38} className="text-slate-300 mb-2" />
+                <p>No medicines found matching "{searchTerm}"</p>
+                <span>Try clearing the search or category filter</span>
+              </div>
+            ) : (
+              filteredAndSortedDrugs.map((drug) => {
+                const isOutOfStock = drug.stock <= 0;
+                const isLowStock = drug.stock > 0 && drug.stock <= 20;
+
+                return (
+                  <div
+                    key={drug.id}
+                    className={`pos-drug-card-modern ${isOutOfStock ? "card-out-of-stock" : ""}`}
+                    onClick={() => !isOutOfStock && addToCart(drug)}
+                  >
+                    <div className="drug-card-top-row">
+                      <div className="drug-card-icon-sphere">
+                        <Pill size={16} />
+                      </div>
+                      <span
+                        className={`pos-stock-pill-badge ${
+                          isOutOfStock
+                            ? "pill-out"
+                            : isLowStock
+                            ? "pill-low"
+                            : "pill-in"
+                        }`}
+                      >
+                        {isOutOfStock ? "Out of Stock" : `Stock: ${drug.stock}`}
+                      </span>
+                    </div>
+
+                    <div className="drug-card-middle-content">
+                      <h4 className="pos-card-drug-name">{drug.name}</h4>
+                      <span className="pos-card-category">{drug.category || "General"}</span>
+                    </div>
+
+                    <div className="drug-card-bottom-row">
+                      <div className="drug-card-price-block">
+                        <span className="pos-price-num">{formatETB(drug.price)}</span>
+                        <span className="pos-price-unit">ETB</span>
+                      </div>
+
+                      <button
+                        className="btn-pos-add-pill"
+                        disabled={isOutOfStock}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          addToCart(drug);
+                        }}
+                        title={isOutOfStock ? "Out of Stock" : "Add to bill"}
+                      >
+                        <Plus size={16} />
+                        <span>Add</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* Right Side: Current Bill & Checkout Pad */}
+        <div className="pos-checkout-section">
+          <div className="pos-bill-glass-card">
+            <div className="pos-bill-card-header">
+              <div className="bill-title-wrap">
+                <Receipt size={19} className="text-blue-600" />
+                <h3>Current Bill</h3>
+                {cart.length > 0 && (
+                  <span className="cart-items-count-badge">
+                    {cart.reduce((a, b) => a + b.quantity, 0)} items
+                  </span>
+                )}
+              </div>
+              {cart.length > 0 && (
+                <button className="btn-clear-bill-modern" onClick={clearCart}>
+                  <Trash2 size={14} />
+                  <span>Clear</span>
+                </button>
+              )}
+            </div>
+
+            {/* Cart Items Table */}
+            <div className="pos-cart-items-scroll-area">
+              {cart.length === 0 ? (
+                <div className="pos-cart-empty-state">
+                  <div className="empty-cart-sphere">
+                    <ShoppingCart size={32} className="text-slate-400" />
+                  </div>
+                  <h4>Your bill is empty</h4>
+                  <p>Click on any medicine from the catalog to add it to this sale</p>
+                </div>
+              ) : (
+                <div className="pos-cart-items-list">
+                  {cart.map((item) => (
+                    <div key={item.id} className="pos-cart-item-row">
+                      <div className="cart-item-info">
+                        <span className="cart-item-name-bold">{item.name}</span>
+                        <span className="cart-item-unit-price">
+                          {formatETB(item.price)} ETB each
+                        </span>
+                      </div>
+
+                      <div className="cart-item-controls-and-total">
+                        <div className="modern-qty-counter">
+                          <button
+                            className="qty-btn"
+                            onClick={() => updateQuantity(item.id, -1)}
+                            title="Decrease"
+                          >
+                            <Minus size={13} />
+                          </button>
+                          <span className="qty-value-label">{item.quantity}</span>
+                          <button
+                            className="qty-btn"
+                            onClick={() => updateQuantity(item.id, 1)}
+                            title="Increase"
+                          >
+                            <Plus size={13} />
+                          </button>
+                        </div>
+
+                        <span className="cart-item-subtotal-bold">
+                          {formatETB(item.price * item.quantity)} ETB
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Customer Inputs */}
+            <div className="pos-customer-details-card">
+              <div className="customer-field-group">
+                <label className="customer-field-label">Customer Name</label>
+                <div className="customer-input-box">
+                  <User size={15} className="customer-input-icon" />
+                  <input
+                    type="text"
+                    placeholder="Walk-in Customer (optional)"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="customer-field-group">
+                <label className="customer-field-label">Phone Number (Digital Receipt)</label>
+                <div className="customer-input-box">
+                  <Phone size={15} className="customer-input-icon" />
+                  <input
+                    type="tel"
+                    placeholder="e.g. 0911234567"
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {/* Digital Receipt Options Pills */}
+              <div className="digital-receipt-options-wrapper">
+                <label className="customer-field-label">Receipt Dispatch</label>
+                <div className="receipt-dispatch-pills-row">
+                  <button
+                    type="button"
+                    className={`dispatch-pill-btn ${digitalReceiptOption === "skip" ? "pill-active-skip" : ""}`}
+                    onClick={() => setDigitalReceiptOption("skip")}
+                  >
+                    Skip
+                  </button>
+                  <button
+                    type="button"
+                    className={`dispatch-pill-btn ${digitalReceiptOption === "whatsapp" ? "pill-active-wa" : ""}`}
+                    onClick={() => setDigitalReceiptOption("whatsapp")}
+                  >
+                    WhatsApp
+                  </button>
+                  <button
+                    type="button"
+                    className={`dispatch-pill-btn ${digitalReceiptOption === "telegram" ? "pill-active-tg" : ""}`}
+                    onClick={() => setDigitalReceiptOption("telegram")}
+                  >
+                    Telegram
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Financial Summary & Grand Total */}
+            <div className="pos-financial-totals-box">
+              <div className="totals-row">
+                <span className="totals-label">Subtotal</span>
+                <span className="totals-val">{formatETB(subtotal)} ETB</span>
+              </div>
+              <div className="totals-row">
+                <span className="totals-label">VAT / Tax ({taxRatePercent}%)</span>
+                <span className="totals-val">{formatETB(tax)} ETB</span>
+              </div>
+              <div className="totals-grand-banner">
+                <div>
+                  <span className="grand-label-sub">Grand Total</span>
+                  <h2 className="grand-amount-display">{formatETB(total)} ETB</h2>
+                </div>
+                <div className="grand-badge-verified">
+                  <Sparkles size={16} />
+                  <span>Ready</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Complete Sale Button */}
+            <button
+              className="btn-complete-pos-sale"
+              disabled={cart.length === 0 || isProcessing}
+              onClick={handleCheckoutAndPrint}
+            >
+              {isProcessing ? (
+                <span>Processing Sale...</span>
+              ) : (
+                <>
+                  <Zap size={18} />
+                  <span>
+                    {digitalReceiptOption === "whatsapp"
+                      ? "Complete Sale & Send WhatsApp"
+                      : digitalReceiptOption === "telegram"
+                      ? "Complete Sale & Send Telegram"
+                      : "Complete Sale & Print Receipt"}
+                  </span>
+                  <ArrowRight size={16} />
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Printable Small Receipt Card Modal */}
       {showReceiptModal && receiptData && (
         <div className="receipt-modal-backdrop">
-          <div className="receipt-modal-dialog">
-            {/* Modal Top Bar */}
+          <div className="receipt-modal-dialog-modern">
             <div className="receipt-modal-header no-print">
               <div className="receipt-modal-title">
                 <CheckCircle2 size={20} className="text-emerald-500" />
-                <span>Sale Completed Successfully</span>
+                <span>Sale Successfully Recorded</span>
               </div>
               <button
                 className="btn-close-receipt-modal"
@@ -634,21 +651,20 @@ function SellDrug() {
               </button>
             </div>
 
-            {/* The Actual Small Printable Receipt Card */}
-            <div id="printable-receipt-card" className="receipt-thermal-card">
+            <div id="printable-receipt-card" className="receipt-thermal-card-modern">
               <div className="receipt-card-header">
                 <div className="receipt-cross-symbol">🌿</div>
                 <h2 className="receipt-pharmacy-name">{receiptData.pharmacyName}</h2>
                 <p className="receipt-pharmacy-tagline">{receiptData.tagline}</p>
                 <div className="receipt-divider-dash" />
-                
+
                 <div className="receipt-details-list">
                   <div className="receipt-detail-row">
                     <span>Receipt #:</span>
                     <strong>{receiptData.receiptNumber}</strong>
                   </div>
                   <div className="receipt-detail-row">
-                    <span>Date & Time:</span>
+                    <span>Date &amp; Time:</span>
                     <span>{receiptData.date} {receiptData.time}</span>
                   </div>
                   <div className="receipt-detail-row">
@@ -665,7 +681,6 @@ function SellDrug() {
                 <div className="receipt-divider-dash" />
               </div>
 
-              {/* Items Purchased Table */}
               <table className="receipt-items-table">
                 <thead>
                   <tr>
@@ -689,14 +704,13 @@ function SellDrug() {
 
               <div className="receipt-divider-dash" />
 
-              {/* Financial Totals */}
               <div className="receipt-financial-totals">
                 <div className="receipt-detail-row">
                   <span>Subtotal:</span>
                   <span>ETB {receiptData.subtotal.toFixed(2)}</span>
                 </div>
                 <div className="receipt-detail-row">
-                  <span>Tax (15% VAT):</span>
+                  <span>Tax ({taxRatePercent}%):</span>
                   <span>ETB {receiptData.tax.toFixed(2)}</span>
                 </div>
                 <div className="receipt-grand-total-row">
@@ -707,7 +721,6 @@ function SellDrug() {
 
               <div className="receipt-divider-dash" />
 
-              {/* Friendly Closing Footer */}
               <div className="receipt-card-footer">
                 <p className="footer-thanks">Thank you for visiting {receiptData.pharmacyName}!</p>
                 <p className="footer-wish">Get well soon! 💊✨</p>
@@ -717,15 +730,14 @@ function SellDrug() {
               </div>
             </div>
 
-            {/* Actions for User (Hidden during Print) */}
             <div className="receipt-modal-actions-panel no-print">
               <button
                 type="button"
                 className="btn-receipt-action btn-print-card"
                 onClick={handlePrintSlip}
               >
-                <Printer size={18} />
-                <span>Print Small Card Slip</span>
+                <Printer size={17} />
+                <span>Print Thermal Receipt</span>
               </button>
 
               <button
@@ -733,10 +745,7 @@ function SellDrug() {
                 className="btn-receipt-action btn-send-whatsapp"
                 onClick={handleSendWhatsApp}
               >
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                  <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.694.044-1.93-.464-1.428-.587-2.336-2.029-2.408-2.123-.07-.095-.568-.756-.568-1.442 0-.687.359-1.025.487-1.166.128-.142.28-.178.373-.178.094 0 .188.001.27.006.088.004.204-.033.319.245.118.283.403.985.438 1.056.036.071.059.154.012.247-.047.094-.07.153-.141.236-.07.082-.148.183-.211.246-.071.071-.144.148-.063.289.083.141.369.608.791.984.545.485.998.636 1.14.707.142.071.224.06.308-.035.083-.095.355-.413.449-.554.095-.142.189-.118.319-.071.13.047.827.39 97.461.142.071.236.106.271.165.035.059.035.341-.109.746z"/>
-                </svg>
-                <span>Send via WhatsApp</span>
+                <span>Share WhatsApp</span>
               </button>
 
               <button
@@ -744,10 +753,7 @@ function SellDrug() {
                 className="btn-receipt-action btn-send-telegram"
                 onClick={() => handleSendTelegram()}
               >
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
-                </svg>
-                <span>Send via Telegram</span>
+                <span>Share Telegram</span>
               </button>
 
               <button

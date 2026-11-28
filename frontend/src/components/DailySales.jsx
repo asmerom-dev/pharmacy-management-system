@@ -6,17 +6,16 @@ import {
   Receipt,
   Percent,
   Trophy,
-  Calendar,
-  Clock,
-  ArrowRight,
-  Filter,
-  CheckCircle2,
   CalendarDays,
-  RefreshCw
+  Clock,
+  RefreshCw,
+  Printer,
+  Sparkles,
+  ArrowUpRight
 } from "lucide-react";
 import {
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -41,7 +40,7 @@ function DailySales() {
     }
   });
   const [loading, setLoading] = useState(true);
-  const [activePeriod, setActivePeriod] = useState("today"); // Default to "today" so today's sales are prominent!
+  const [activePeriod, setActivePeriod] = useState("today");
 
   const fetchSalesData = async () => {
     try {
@@ -69,7 +68,6 @@ function DailySales() {
     }).format(val || 0);
   };
 
-  // Helper to parse dates and smart labels (Today / Yesterday / Specific Date)
   const parseSaleDateInfo = (saleDate) => {
     if (!saleDate) {
       return { isToday: true, isYesterday: false, dateStr: "Today", timeStr: "Just now" };
@@ -100,13 +98,10 @@ function DailySales() {
     return { isToday, isYesterday, dateStr, timeStr };
   };
 
-  // Extract recent sales list from API response
   const rawTransactions = useMemo(() => {
-    const list = reportData.recentSales || reportData.sales || [];
-    return list;
+    return reportData.recentSales || reportData.sales || [];
   }, [reportData]);
 
-  // Client-side calculations to ensure timezone-accurate metrics
   const { calculatedTodayRevenue, calculatedTodayCount, processedTransactions } = useMemo(() => {
     let todayRev = 0;
     let todayCount = 0;
@@ -135,7 +130,6 @@ function DailySales() {
     };
   }, [rawTransactions]);
 
-  // Active revenue based on selected period
   const getPeriodRevenue = () => {
     if (activePeriod === "today") {
       return calculatedTodayRevenue > 0
@@ -166,209 +160,258 @@ function DailySales() {
     return "This Week's";
   };
 
-  const trendData = reportData.trend && reportData.trend.length > 0
-    ? reportData.trend.map((t) => ({
-        day: t.day_name,
-        revenue: parseFloat(t.revenue) || 0
-      }))
-    : [
-        { day: "Mon", revenue: 20000 },
-        { day: "Tue", revenue: 47000 },
-        { day: "Wed", revenue: 45000 },
-        { day: "Thu", revenue: 65000 },
-        { day: "Fri", revenue: 58000 },
-        { day: "Sat", revenue: 84750 },
-        { day: "Sun", revenue: 62000 }
-      ];
+  const trendData =
+    reportData.trend && reportData.trend.length > 0
+      ? reportData.trend.map((t) => ({
+          day: t.day_name,
+          revenue: parseFloat(t.revenue) || 0
+        }))
+      : [
+          { day: "Mon", revenue: 20000 },
+          { day: "Tue", revenue: 47000 },
+          { day: "Wed", revenue: 45000 },
+          { day: "Thu", revenue: 65000 },
+          { day: "Fri", revenue: 58000 },
+          { day: "Sat", revenue: 84750 },
+          { day: "Sun", revenue: 62000 }
+        ];
 
   return (
-    <div className="reports-view-page">
-      {/* Header Bar */}
-      <div className="reports-top-header">
-        <div className="reports-heading-wrapper">
-          <div className="reports-icon-badge">
-            <TrendingUp size={22} className="text-white" />
+    <div className="modern-reports-page">
+      {/* Page Header */}
+      <div className="modern-page-header">
+        <div className="header-title-flex">
+          <div className="header-icon-badge-blue">
+            <TrendingUp size={24} className="text-white" />
           </div>
           <div>
-            <h2 className="main-page-title">Daily Sales & Reports</h2>
-            <p className="main-page-subtitle">Track revenue, monitor transactions, and view sales history</p>
+            <h1 className="modern-header-title">Daily Sales &amp; Reports</h1>
+            <p className="modern-header-subtitle">
+              Financial performance tracking, transaction logs, and revenue growth analytics.
+            </p>
           </div>
         </div>
 
-        {/* Period Classification Switcher Pills */}
-        <div className="period-classification-switch">
+        <div className="header-actions-group">
+          {/* Period Selection Pill Switcher */}
+          <div className="modern-period-switcher">
+            <button
+              className={`period-switch-btn ${activePeriod === "today" ? "active-period" : ""}`}
+              onClick={() => setActivePeriod("today")}
+            >
+              Today
+            </button>
+            <button
+              className={`period-switch-btn ${activePeriod === "week" ? "active-period" : ""}`}
+              onClick={() => setActivePeriod("week")}
+            >
+              This Week
+            </button>
+            <button
+              className={`period-switch-btn ${activePeriod === "month" ? "active-period" : ""}`}
+              onClick={() => setActivePeriod("month")}
+            >
+              This Month
+            </button>
+          </div>
+
           <button
-            className={`btn-period-pill ${activePeriod === "today" ? "period-pill-active" : ""}`}
-            onClick={() => setActivePeriod("today")}
+            className="btn-print-pos-tool"
+            onClick={() => window.print()}
+            title="Print Sales Report"
           >
-            Today
-          </button>
-          <button
-            className={`btn-period-pill ${activePeriod === "week" ? "period-pill-active" : ""}`}
-            onClick={() => setActivePeriod("week")}
-          >
-            This Week
-          </button>
-          <button
-            className={`btn-period-pill ${activePeriod === "month" ? "period-pill-active" : ""}`}
-            onClick={() => setActivePeriod("month")}
-          >
-            This Month
+            <Printer size={16} />
+            <span>Print Report</span>
           </button>
         </div>
       </div>
 
       {/* 4 Summary Metric Cards */}
-      <div className="reports-metrics-row">
-        {/* Card 1: Classified Revenue */}
-        <div className="report-stat-card card-revenue">
-          <div className="stat-card-icon-round bg-yellow-circle">
-            <Coins size={22} className="text-yellow-600" />
-          </div>
-          <div className="stat-card-info">
-            <div className="stat-card-header-flex">
-              <span className="stat-card-title">{getPeriodLabel()} Revenue</span>
-              <span className="stat-period-tag">{activePeriod.toUpperCase()}</span>
+      <div className="modern-stat-cards-grid">
+        {/* Card 1: Revenue */}
+        <div className="stat-card-modern stat-card-green">
+          <div className="stat-card-body">
+            <div className="stat-sphere-icon sphere-green">
+              <Coins size={22} className="text-white" />
             </div>
-            <span className="stat-card-number">
-              ETB {formatETB(getPeriodRevenue())}
-            </span>
-          </div>
-        </div>
-
-        {/* Card 2: Classified Transactions */}
-        <div className="report-stat-card card-transactions">
-          <div className="stat-card-icon-round bg-blue-circle">
-            <Receipt size={22} className="text-blue-600" />
-          </div>
-          <div className="stat-card-info">
-            <div className="stat-card-header-flex">
-              <span className="stat-card-title">{getPeriodLabel()} Transactions</span>
-              <span className="stat-period-tag">{activePeriod.toUpperCase()}</span>
+            <div className="stat-info-wrap">
+              <h2 className="stat-big-number">
+                ETB {formatETB(getPeriodRevenue())}
+              </h2>
+              <p className="stat-label-text">{getPeriodLabel()} Revenue</p>
+              <div className="stat-trend-badge trend-up">
+                <ArrowUpRight size={13} />
+                <span>{activePeriod.toUpperCase()}</span>
+              </div>
             </div>
-            <span className="stat-card-number">
-              {getPeriodTransactions()} orders
-            </span>
           </div>
+          <div className="card-wave-ambient wave-green" />
         </div>
 
-        {/* Card 3: Avg. per Sale */}
-        <div className="report-stat-card card-avg">
-          <div className="stat-card-icon-round bg-purple-circle">
-            <Percent size={22} className="text-purple-600" />
+        {/* Card 2: Transactions */}
+        <div className="stat-card-modern stat-card-blue">
+          <div className="stat-card-body">
+            <div className="stat-sphere-icon sphere-blue">
+              <Receipt size={22} className="text-white" />
+            </div>
+            <div className="stat-info-wrap">
+              <h2 className="stat-big-number">{getPeriodTransactions()}</h2>
+              <p className="stat-label-text">{getPeriodLabel()} Orders</p>
+              <div className="stat-trend-badge trend-up">
+                <ArrowUpRight size={13} />
+                <span>Active</span>
+              </div>
+            </div>
           </div>
-          <div className="stat-card-info">
-            <span className="stat-card-title">Avg. Order Value</span>
-            <span className="stat-card-number">
-              ETB {reportData.summary.avgSale > 0 ? formatETB(reportData.summary.avgSale) : "597.00"}
-            </span>
-          </div>
+          <div className="card-wave-ambient wave-blue" />
         </div>
 
-        {/* Card 4: Top Selling Drug */}
-        <div className="report-stat-card card-top-drug">
-          <div className="stat-card-icon-round bg-amber-circle">
-            <Trophy size={22} className="text-amber-600" />
+        {/* Card 3: Avg. Order Value */}
+        <div className="stat-card-modern stat-card-amber">
+          <div className="stat-card-body">
+            <div className="stat-sphere-icon sphere-amber">
+              <Percent size={22} className="text-white" />
+            </div>
+            <div className="stat-info-wrap">
+              <h2 className="stat-big-number">
+                ETB {reportData.summary.avgSale > 0 ? formatETB(reportData.summary.avgSale) : "597.00"}
+              </h2>
+              <p className="stat-label-text">Avg. Order Value</p>
+              <div className="stat-trend-badge trend-neutral">
+                <Sparkles size={13} />
+                <span>Avg</span>
+              </div>
+            </div>
           </div>
-          <div className="stat-card-info">
-            <span className="stat-card-title">Top Selling Drug</span>
-            <span className="stat-card-number text-truncate">
-              {reportData.summary.topDrug !== "N/A"
-                ? reportData.summary.topDrug
-                : "Paracetamol"}
-            </span>
+          <div className="card-wave-ambient wave-amber" />
+        </div>
+
+        {/* Card 4: Top Selling Medication */}
+        <div className="stat-card-modern stat-card-purple">
+          <div className="stat-card-body">
+            <div className="stat-sphere-icon sphere-purple">
+              <Trophy size={22} className="text-white" />
+            </div>
+            <div className="stat-info-wrap">
+              <h2 className="stat-big-number text-truncate">
+                {reportData.summary.topDrug !== "N/A"
+                  ? reportData.summary.topDrug
+                  : "Paracetamol"}
+              </h2>
+              <p className="stat-label-text">Top Selling Drug</p>
+              <div className="stat-trend-badge trend-up">
+                <Sparkles size={13} />
+                <span>#1 Best</span>
+              </div>
+            </div>
           </div>
+          <div className="card-wave-ambient wave-purple" />
         </div>
       </div>
 
-      {/* 2-Column Split: Sales Trend + Recent Transactions */}
-      <div className="reports-split-row">
-        {/* Left: Trend Line Chart */}
-        <div className="reports-chart-card">
-          <div className="reports-card-header">
-            <div className="reports-card-title-group">
-              <CalendarDays size={18} className="text-emerald-700" />
-              <h4>Revenue Trend (Last 7 Days)</h4>
+      {/* 2-Column Split: Revenue Trend Area Chart + Recent Transactions */}
+      <div className="reports-split-row-modern">
+        {/* Left: Revenue Area Chart */}
+        <div className="modern-analytics-card reports-chart-card">
+          <div className="analytics-card-header">
+            <div className="analytics-card-title-flex">
+              <CalendarDays size={18} className="text-blue-600" />
+              <h3>Revenue Trajectory (Last 7 Days)</h3>
             </div>
+            <span className="chart-tag-badge">Daily Volume</span>
           </div>
-          <div className="reports-chart-container" style={{ height: 280 }}>
+
+          <div className="chart-wrapper-container" style={{ height: 300 }}>
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={trendData} margin={{ top: 20, right: 20, left: 0, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+              <AreaChart data={trendData} margin={{ top: 20, right: 15, left: -10, bottom: 5 }}>
+                <defs>
+                  <linearGradient id="revenueAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#2563EB" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#2563EB" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                 <XAxis
                   dataKey="day"
-                  tick={{ fill: "#374151", fontSize: 12, fontWeight: 500 }}
-                  axisLine={{ stroke: "#D1D5DB" }}
+                  tick={{ fill: "#64748B", fontSize: 12, fontWeight: 500 }}
+                  axisLine={{ stroke: "#CBD5E1" }}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: "#6B7280", fontSize: 11 }}
+                  tick={{ fill: "#94A3B8", fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
-                  tickFormatter={(val) => `${val >= 1000 ? `${val / 1000}k` : val}`}
+                  tickFormatter={(val) => (val >= 1000 ? `${val / 1000}k` : val)}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#064E3B",
-                    borderRadius: "8px",
-                    color: "#FFFFFF",
-                    border: "1px solid #D4AF37",
+                  content={({ active, payload, label }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="modern-chart-tooltip">
+                          <p className="tooltip-title">{label}</p>
+                          <p className="tooltip-value">
+                            Revenue: <strong>{formatETB(payload[0].value)} ETB</strong>
+                          </p>
+                        </div>
+                      );
+                    }
+                    return null;
                   }}
-                  formatter={(val) => [`${formatETB(val)} ETB`, "Revenue"]}
                 />
-                <Line
+                <Area
                   type="monotone"
                   dataKey="revenue"
-                  stroke="#10B981"
+                  stroke="#2563EB"
                   strokeWidth={3}
-                  dot={{ r: 5, fill: "#10B981", strokeWidth: 2, stroke: "#FFF" }}
-                  activeDot={{ r: 7 }}
+                  fillOpacity={1}
+                  fill="url(#revenueAreaGrad)"
                 />
-              </LineChart>
+              </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Right: Recent Transactions with Specific Date & Smart Time */}
-        <div className="reports-transactions-card">
-          <div className="reports-card-header">
-            <div className="reports-card-title-group">
-              <h4>Recent Transactions</h4>
-              <span className="reports-view-all">
-                ({processedTransactions.length} recorded)
+        {/* Right: Recent Transactions Table */}
+        <div className="modern-analytics-card reports-transactions-card">
+          <div className="analytics-card-header">
+            <div className="analytics-card-title-flex">
+              <Receipt size={18} className="text-blue-600" />
+              <h3>Recent Sales Transactions</h3>
+              <span className="reports-count-pill">
+                {processedTransactions.length} total
               </span>
             </div>
             <button
-              className="btn-refresh-tx"
+              className="btn-refresh-icon"
               onClick={fetchSalesData}
               title="Refresh Sales"
             >
-              <RefreshCw size={14} className={loading ? "spin-icon" : ""} />
+              <RefreshCw size={15} className={loading ? "spin-icon" : ""} />
             </button>
           </div>
 
-          <div className="recent-transactions-table-wrap">
+          <div className="recent-tx-scroll-table">
             {processedTransactions.length === 0 ? (
-              <div className="pos-cart-empty">
-                <Receipt size={36} className="empty-cart-icon" />
+              <div className="table-empty-state">
+                <Receipt size={36} className="text-slate-300 mb-2" />
                 <p>No sales recorded yet</p>
-                <span>Sales made in Sell Medicine will appear here automatically</span>
+                <span>Completed sales from POS will show up here</span>
               </div>
             ) : (
-              <table className="recent-transactions-table">
+              <table className="modern-data-table">
                 <thead>
                   <tr>
-                    <th>Date & Time</th>
+                    <th>Date &amp; Time</th>
                     <th>Medicine</th>
                     <th style={{ textAlign: "center" }}>Qty</th>
-                    <th style={{ textAlign: "right" }}>Amount</th>
+                    <th style={{ textAlign: "right" }}>Total</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {processedTransactions.map((tx) => (
-                    <tr key={tx.id}>
-                      <td className="tx-time-cell-detailed">
-                        <div className="tx-date-badge-wrap">
+                  {processedTransactions.slice(0, 15).map((tx) => (
+                    <tr key={tx.id} className="modern-table-row">
+                      <td>
+                        <div className="tx-date-badge-flex">
                           {tx.isToday ? (
                             <span className="badge-smart-date badge-today">Today</span>
                           ) : tx.isYesterday ? (
@@ -378,20 +421,25 @@ function DailySales() {
                               {tx.dateStr}
                             </span>
                           )}
-                          <span className="tx-exact-time">
-                            <Clock size={12} className="tx-clock-inline" />
+                          <span className="tx-time-sub">
+                            <Clock size={11} className="mr-1 inline" />
                             {tx.timeStr}
                           </span>
                         </div>
                       </td>
-                      <td className="tx-medicine-cell font-semibold text-slate-800">
-                        {tx.displayName}
+                      <td className="tx-med-name-cell">
+                        <strong>{tx.displayName}</strong>
+                        {tx.customer_name && (
+                          <span className="tx-customer-sub">{tx.customer_name}</span>
+                        )}
                       </td>
-                      <td className="tx-qty-cell" style={{ textAlign: "center" }}>
-                        {tx.quantity}
+                      <td style={{ textAlign: "center" }}>
+                        <span className="tx-qty-bubble">{tx.quantity}</span>
                       </td>
-                      <td className="tx-amount-cell" style={{ textAlign: "right" }}>
-                        ETB {tx.parsedPrice.toFixed(2)}
+                      <td style={{ textAlign: "right" }}>
+                        <strong className="tx-amount-green">
+                          {formatETB(tx.parsedPrice)} ETB
+                        </strong>
                       </td>
                     </tr>
                   ))}

@@ -12,7 +12,9 @@ import {
   CheckCircle2,
   Lock,
   KeyRound,
-  AlertCircle
+  AlertCircle,
+  Building,
+  Coins
 } from "lucide-react";
 import { useSettings } from "../context/SettingsContext";
 import { useAuth } from "../context/AuthContext";
@@ -25,8 +27,8 @@ function Settings() {
   const [formData, setFormData] = useState({
     pharmacyName: settings.pharmacyName || "Eyerus Pharmacy",
     tagline: settings.tagline || "Health Today, Better Tomorrow",
-    pharmacistName: settings.pharmacistName || "Eyerus Gebremariam",
-    pharmacistRole: settings.pharmacistRole || "Chief Pharmacist",
+    pharmacistName: settings.pharmacistName || "Asmerom Teklay",
+    pharmacistRole: settings.pharmacistRole || "Admin",
     pharmacistPhoto: settings.pharmacistPhoto || "",
     theme: settings.theme || "light",
     currency: settings.currency || "ETB",
@@ -105,7 +107,7 @@ function Settings() {
     try {
       setPwSubmitting(true);
       await changePassword(pwData.currentPassword, pwData.newPassword);
-      setPwSuccess("Master password updated successfully!");
+      setPwSuccess("Security master password updated successfully!");
       setPwData({ currentPassword: "", newPassword: "", confirmPassword: "" });
       setTimeout(() => setPwSuccess(""), 4000);
     } catch (err) {
@@ -116,98 +118,107 @@ function Settings() {
   };
 
   return (
-    <div className="settings-view-page">
-      <div className="page-intro-header">
-        <div className="intro-title-wrapper">
-          <div className="pulse-icon-gold">
-            <SettingsIcon size={24} />
+    <div className="modern-settings-page">
+      {/* Page Header */}
+      <div className="modern-page-header">
+        <div className="header-title-flex">
+          <div className="header-icon-badge-blue">
+            <SettingsIcon size={24} className="text-white" />
           </div>
           <div>
-            <h2 className="main-page-title">Settings & Customization</h2>
-            <p className="main-page-subtitle">
-              Configure your pharmacy branding, theme, pharmacist profile, security, and financial preferences
+            <h1 className="modern-header-title">Settings &amp; Configuration</h1>
+            <p className="modern-header-subtitle">
+              Manage pharmacy branding, staff profiles, theme preferences, tax rates, and portal security.
             </p>
           </div>
         </div>
       </div>
 
       {savedSuccess && (
-        <div className="pos-alert alert-success settings-alert-anim">
+        <div className="modern-banner-alert alert-success settings-alert-anim">
           <CheckCircle2 size={18} />
-          <span>All settings & tagline updated successfully!</span>
+          <span>All settings &amp; pharmacy configuration updated successfully!</span>
         </div>
       )}
 
-      <form onSubmit={handleSave} className="settings-form-layout">
+      <form onSubmit={handleSave} className="settings-form-layout-modern">
         {/* Section 1: Appearance & Theme */}
-        <div className="settings-section-card">
-          <div className="settings-section-header">
-            <Sparkles size={18} className="text-gold-accent" />
-            <h4>Appearance & Theme</h4>
+        <div className="modern-settings-card">
+          <div className="settings-card-header">
+            <div className="settings-card-title-flex">
+              <Sparkles size={18} className="text-blue-600" />
+              <h3>Visual Theme &amp; Atmosphere</h3>
+            </div>
           </div>
 
-          <div className="theme-selection-grid">
-            {/* Light Mode Card */}
+          <div className="theme-selection-grid-modern">
             <div
-              className={`theme-option-box ${formData.theme === "light" ? "theme-option-selected" : ""}`}
+              className={`theme-modern-choice-card ${formData.theme === "light" ? "theme-choice-active" : ""}`}
               onClick={() => handleThemeSelect("light")}
             >
-              <div className="theme-preview-pill light-preview">
-                <Sun size={24} className="text-amber-500" />
+              <div className="theme-choice-icon-wrap bg-blue-50 text-blue-600">
+                <Sun size={24} />
               </div>
-              <div className="theme-label-group">
-                <span className="theme-title">Light Emerald Mode</span>
-                <span className="theme-desc">Cream ivory background with luxury gold accents</span>
+              <div className="theme-choice-text">
+                <h4 className="theme-choice-title">Modern Electric Clean (Light)</h4>
+                <p className="theme-choice-desc">
+                  Frosted crystal cards, vibrant electric blue accents, and pristine typography.
+                </p>
               </div>
-              <div className="theme-radio-dot" />
+              <div className="theme-radio-indicator">
+                {formData.theme === "light" && <div className="theme-radio-inner-dot" />}
+              </div>
             </div>
 
-            {/* Dark Mode Card */}
             <div
-              className={`theme-option-box ${formData.theme === "dark" ? "theme-option-selected" : ""}`}
+              className={`theme-modern-choice-card ${formData.theme === "dark" ? "theme-choice-active" : ""}`}
               onClick={() => handleThemeSelect("dark")}
             >
-              <div className="theme-preview-pill dark-preview">
-                <Moon size={24} className="text-emerald-400" />
+              <div className="theme-choice-icon-wrap bg-slate-800 text-indigo-400">
+                <Moon size={24} />
               </div>
-              <div className="theme-label-group">
-                <span className="theme-title">Midnight Emerald (Dark)</span>
-                <span className="theme-desc">Deep charcoal & emerald for low-light environments</span>
+              <div className="theme-choice-text">
+                <h4 className="theme-choice-title">Midnight Slate (Dark)</h4>
+                <p className="theme-choice-desc">
+                  Deep dark indigo navy canvas with glowing cyan accents for night shifts.
+                </p>
               </div>
-              <div className="theme-radio-dot" />
+              <div className="theme-radio-indicator">
+                {formData.theme === "dark" && <div className="theme-radio-inner-dot" />}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Section 2: Pharmacist Profile & Avatar */}
-        <div className="settings-section-card">
-          <div className="settings-section-header">
-            <User size={18} className="text-emerald-700" />
-            <h4>Pharmacist Profile & Photo</h4>
+        {/* Section 2: Pharmacist Profile */}
+        <div className="modern-settings-card">
+          <div className="settings-card-header">
+            <div className="settings-card-title-flex">
+              <User size={18} className="text-blue-600" />
+              <h3>Staff / Pharmacist Profile</h3>
+            </div>
           </div>
 
-          <div className="profile-upload-row">
-            <div className="profile-avatar-large">
+          <div className="profile-modern-row">
+            <div className="profile-avatar-circle-preview">
               {formData.pharmacistPhoto ? (
                 <img
                   src={formData.pharmacistPhoto}
                   alt="Pharmacist Profile"
-                  className="avatar-large-img"
+                  className="avatar-full-img"
                 />
               ) : (
-                <div className="avatar-large-placeholder">
-                  <User size={40} className="text-emerald-600" />
+                <div className="avatar-placeholder-sphere">
+                  <User size={36} className="text-blue-500" />
                 </div>
               )}
             </div>
 
-            <div className="profile-actions-column">
-              <h5>Pharmacist Avatar</h5>
-              <p className="profile-photo-hint">
-                Upload a professional headshot (JPG, PNG or WEBP, max 2MB). This displays on your sidebar profile card.
-              </p>
+            <div className="profile-uploader-info">
+              <h4>Profile Picture</h4>
+              <p>Upload a clean profile avatar or photo (JPG, PNG, max 2MB). Shown in header and sidebar.</p>
 
-              <div className="profile-photo-btn-group">
+              <div className="profile-btn-row">
                 <input
                   type="file"
                   accept="image/*"
@@ -217,66 +228,66 @@ function Settings() {
                 />
                 <button
                   type="button"
-                  className="btn-upload-photo"
+                  className="btn-upload-photo-modern"
                   onClick={() => fileInputRef.current.click()}
                 >
-                  <Camera size={16} />
+                  <Camera size={15} />
                   <span>{formData.pharmacistPhoto ? "Change Photo" : "Upload Photo"}</span>
                 </button>
 
                 {formData.pharmacistPhoto && (
                   <button
                     type="button"
-                    className="btn-remove-photo"
+                    className="btn-remove-photo-modern"
                     onClick={handleRemovePhoto}
                   >
-                    <Trash2 size={16} />
-                    <span>Remove Photo</span>
+                    <Trash2 size={15} />
+                    <span>Remove</span>
                   </button>
                 )}
               </div>
             </div>
           </div>
 
-          <div className="settings-fields-group" style={{ marginTop: "18px" }}>
-            <div className="form-row-split">
-              <div className="form-group-custom">
-                <label>Chief Pharmacist Name</label>
-                <input
-                  type="text"
-                  name="pharmacistName"
-                  value={formData.pharmacistName}
-                  onChange={handleChange}
-                  placeholder="e.g. Eyerus Gebremariam"
-                  required
-                />
-              </div>
+          <div className="settings-grid-two-cols" style={{ marginTop: "20px" }}>
+            <div className="modern-input-group">
+              <label>Pharmacist / Owner Name</label>
+              <input
+                type="text"
+                name="pharmacistName"
+                value={formData.pharmacistName}
+                onChange={handleChange}
+                placeholder="e.g. Asmerom Teklay"
+                required
+              />
+            </div>
 
-              <div className="form-group-custom">
-                <label>Pharmacist Job Title / Role</label>
-                <input
-                  type="text"
-                  name="pharmacistRole"
-                  value={formData.pharmacistRole}
-                  onChange={handleChange}
-                  placeholder="e.g. Chief Pharmacist, Pharmacy Director"
-                  required
-                />
-              </div>
+            <div className="modern-input-group">
+              <label>Role / Position Title</label>
+              <input
+                type="text"
+                name="pharmacistRole"
+                value={formData.pharmacistRole}
+                onChange={handleChange}
+                placeholder="e.g. Admin, Chief Pharmacist"
+                required
+              />
             </div>
           </div>
         </div>
 
         {/* Section 3: Pharmacy Branding */}
-        <div className="settings-section-card">
-          <div className="settings-section-header">
-            <Shield size={18} className="text-emerald-700" />
-            <h4>Pharmacy Branding & Tagline</h4>
+        <div className="modern-settings-card">
+          <div className="settings-card-header">
+            <div className="settings-card-title-flex">
+              <Building size={18} className="text-blue-600" />
+              <h3>Pharmacy Branding &amp; Identity</h3>
+            </div>
           </div>
 
-          <div className="settings-fields-group">
-            <div className="form-group-custom">
-              <label>Pharmacy Brand Name</label>
+          <div className="settings-grid-two-cols">
+            <div className="modern-input-group">
+              <label>Pharmacy Name</label>
               <input
                 type="text"
                 name="pharmacyName"
@@ -287,8 +298,8 @@ function Settings() {
               />
             </div>
 
-            <div className="form-group-custom">
-              <label>Tagline / Motto</label>
+            <div className="modern-input-group">
+              <label>Tagline / Slogan</label>
               <input
                 type="text"
                 name="tagline"
@@ -297,23 +308,22 @@ function Settings() {
                 placeholder="e.g. Health Today, Better Tomorrow"
                 required
               />
-              <span className="field-hint-text">
-                This tagline appears directly under your pharmacy logo on the left sidebar.
-              </span>
             </div>
           </div>
         </div>
 
-        {/* Section 4: Currency & Tax Parameters */}
-        <div className="settings-section-card">
-          <div className="settings-section-header">
-            <Shield size={18} className="text-emerald-700" />
-            <h4>Financial & Currency Setup</h4>
+        {/* Section 4: Financial Configuration */}
+        <div className="modern-settings-card">
+          <div className="settings-card-header">
+            <div className="settings-card-title-flex">
+              <Coins size={18} className="text-blue-600" />
+              <h3>Currency &amp; Tax Settings</h3>
+            </div>
           </div>
 
-          <div className="form-row-split">
-            <div className="form-group-custom">
-              <label>Currency Code</label>
+          <div className="settings-grid-two-cols">
+            <div className="modern-input-group">
+              <label>System Currency</label>
               <input
                 type="text"
                 name="currency"
@@ -324,8 +334,8 @@ function Settings() {
               />
             </div>
 
-            <div className="form-group-custom">
-              <label>VAT / Sales Tax (%)</label>
+            <div className="modern-input-group">
+              <label>VAT / Sales Tax Percentage (%)</label>
               <input
                 type="number"
                 step="0.5"
@@ -338,51 +348,53 @@ function Settings() {
           </div>
         </div>
 
-        {/* Action Button */}
-        <div className="settings-footer-action">
-          <button type="submit" className="btn-action-gold btn-save-large">
+        {/* Save All Preferences Button */}
+        <div className="settings-save-footer">
+          <button type="submit" className="btn-primary-gradient btn-save-large">
             <Save size={18} />
             <span>Save All Preferences</span>
           </button>
         </div>
       </form>
 
-      {/* Section 5: Owner Password & Security (Separate Form) */}
-      <div className="settings-section-card" style={{ marginTop: "24px" }}>
-        <div className="settings-section-header">
-          <Lock size={18} className="text-emerald-700" />
-          <h4>Owner Security & Master Password</h4>
+      {/* Section 5: Security & Password */}
+      <div className="modern-settings-card" style={{ marginTop: "24px" }}>
+        <div className="settings-card-header">
+          <div className="settings-card-title-flex">
+            <Lock size={18} className="text-blue-600" />
+            <h3>Portal Security &amp; Password</h3>
+          </div>
         </div>
 
         {pwSuccess && (
-          <div className="pos-alert alert-success" style={{ marginBottom: "16px" }}>
+          <div className="modern-banner-alert alert-success" style={{ marginBottom: "16px" }}>
             <CheckCircle2 size={18} />
             <span>{pwSuccess}</span>
           </div>
         )}
 
         {pwError && (
-          <div className="pos-alert alert-danger" style={{ marginBottom: "16px" }}>
+          <div className="modern-banner-alert alert-danger" style={{ marginBottom: "16px" }}>
             <AlertCircle size={18} />
             <span>{pwError}</span>
           </div>
         )}
 
-        <form onSubmit={handlePasswordSubmit} className="settings-fields-group">
-          <div className="form-row-split">
-            <div className="form-group-custom">
-              <label>Current Master Password</label>
+        <form onSubmit={handlePasswordSubmit}>
+          <div className="settings-grid-three-cols">
+            <div className="modern-input-group">
+              <label>Current Password</label>
               <input
                 type="password"
-                placeholder="Enter current password (default: luna1234)"
+                placeholder="Enter current password"
                 value={pwData.currentPassword}
                 onChange={(e) => setPwData({ ...pwData, currentPassword: e.target.value })}
                 required
               />
             </div>
 
-            <div className="form-group-custom">
-              <label>New Master Password</label>
+            <div className="modern-input-group">
+              <label>New Password</label>
               <input
                 type="password"
                 placeholder="At least 6 characters"
@@ -391,25 +403,24 @@ function Settings() {
                 required
               />
             </div>
+
+            <div className="modern-input-group">
+              <label>Confirm New Password</label>
+              <input
+                type="password"
+                placeholder="Re-type new password"
+                value={pwData.confirmPassword}
+                onChange={(e) => setPwData({ ...pwData, confirmPassword: e.target.value })}
+                required
+              />
+            </div>
           </div>
 
-          <div className="form-group-custom" style={{ maxWidth: "50%" }}>
-            <label>Confirm New Password</label>
-            <input
-              type="password"
-              placeholder="Re-type new password"
-              value={pwData.confirmPassword}
-              onChange={(e) => setPwData({ ...pwData, confirmPassword: e.target.value })}
-              required
-            />
-          </div>
-
-          <div style={{ marginTop: "12px" }}>
+          <div style={{ marginTop: "16px" }}>
             <button
               type="submit"
-              className="btn-action-emerald"
+              className="btn-security-update"
               disabled={pwSubmitting}
-              style={{ display: "inline-flex", width: "auto", padding: "10px 24px" }}
             >
               <KeyRound size={16} />
               <span>{pwSubmitting ? "Updating..." : "Update Master Password"}</span>
