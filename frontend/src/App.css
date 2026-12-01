@@ -4149,6 +4149,15 @@ a {
   font-size: 14px;
 }
 
+.eyerus-input-wrap input:-webkit-autofill,
+.eyerus-input-wrap input:-webkit-autofill:hover,
+.eyerus-input-wrap input:-webkit-autofill:focus,
+.eyerus-input-wrap input:-webkit-autofill:active {
+  -webkit-text-fill-color: #FFFFFF !important;
+  caret-color: #FFFFFF;
+  transition: background-color 9999s ease-in-out 0s, color 9999s ease-in-out 0s;
+}
+
 .eyerus-input-wrap input::placeholder {
   color: #64748B;
 }
