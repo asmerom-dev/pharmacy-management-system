@@ -236,7 +236,7 @@ function Dashboard() {
             </Link>
           </div>
 
-          <div className="chart-wrapper-container" style={{ height: 260 }}>
+          <div className="chart-wrapper-container">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={topSellingData}
@@ -313,7 +313,7 @@ function Dashboard() {
             </div>
           </div>
 
-          <div className="chart-wrapper-container" style={{ height: 260 }}>
+          <div className="chart-wrapper-container">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={trendData}

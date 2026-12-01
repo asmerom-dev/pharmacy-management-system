@@ -321,7 +321,7 @@ function DailySales() {
             <span className="chart-tag-badge">Daily Volume</span>
           </div>
 
-          <div className="chart-wrapper-container" style={{ height: 300 }}>
+          <div className="chart-wrapper-container">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={trendData} margin={{ top: 20, right: 15, left: -10, bottom: 5 }}>
                 <defs>

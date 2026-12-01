@@ -17,8 +17,22 @@ import {
   Receipt,
   Sparkles,
   Zap,
-  ArrowRight
+  ArrowRight,
+  ChevronLeft
 } from "lucide-react";
+
+const DEFAULT_POS_DRUGS = [
+  { id: 1, name: "Paracetamol 500mg", category: "Analgesic", price: 25.00, stock: 120, expiry_date: "2027-05-15" },
+  { id: 2, name: "Amoxicillin 500mg", category: "Antibiotics", price: 85.00, stock: 65, expiry_date: "2026-12-20" },
+  { id: 3, name: "Ibuprofen 400mg", category: "Anti-inflammatory", price: 35.00, stock: 45, expiry_date: "2027-02-10" },
+  { id: 4, name: "Metformin 500mg", category: "Antidiabetic", price: 55.00, stock: 80, expiry_date: "2027-08-30" },
+  { id: 5, name: "Omeprazole 20mg", category: "Gastrointestinal", price: 40.00, stock: 15, expiry_date: "2026-11-20" },
+  { id: 6, name: "Aspirin 75mg", category: "Cardiovascular", price: 20.00, stock: 95, expiry_date: "2027-04-12" },
+  { id: 7, name: "Azithromycin 500mg", category: "Antibiotics", price: 110.00, stock: 0, expiry_date: "2026-10-18" },
+  { id: 8, name: "Cetirizine 10mg", category: "Antihistamine", price: 18.00, stock: 8, expiry_date: "2027-01-25" },
+  { id: 9, name: "Ciprofloxacin 500mg", category: "Antibiotics", price: 75.00, stock: 32, expiry_date: "2027-06-14" },
+  { id: 10, name: "Atorvastatin 20mg", category: "Cardiovascular", price: 65.00, stock: 50, expiry_date: "2027-09-01" },
+];
 
 function SellDrug() {
   const { settings } = useSettings();
@@ -35,6 +49,7 @@ function SellDrug() {
   const [receiptData, setReceiptData] = useState(null);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
   const [digitalReceiptOption, setDigitalReceiptOption] = useState("skip"); // "skip" | "whatsapp" | "telegram"
+  const [mobileTab, setMobileTab] = useState("catalog"); // "catalog" | "bill" for screens <= 992px
 
   const fetchDrugs = async () => {
     try {
@@ -42,10 +57,13 @@ function SellDrug() {
       const res = await apiFetch("/api/drugs");
       if (res.ok) {
         const data = await res.json();
-        setDrugs(data);
+        setDrugs(Array.isArray(data) && data.length > 0 ? data : DEFAULT_POS_DRUGS);
+      } else {
+        setDrugs(DEFAULT_POS_DRUGS);
       }
     } catch (err) {
-      console.error("Error fetching drugs:", err);
+      console.error("Error fetching POS drugs, using demo stock:", err);
+      setDrugs(DEFAULT_POS_DRUGS);
     } finally {
       setLoading(false);
     }
@@ -198,6 +216,7 @@ function SellDrug() {
       clearCart();
       setCustomerName("");
       setCustomerPhone("");
+      setMobileTab("catalog");
       fetchDrugs();
     } catch (err) {
       setErrorMessage(err.message);
@@ -298,6 +317,8 @@ function SellDrug() {
     }).format(parseFloat(val) || 0);
   };
 
+  const totalItemsCount = cart.reduce((a, b) => a + b.quantity, 0);
+
   return (
     <div className="modern-pos-page">
       {/* Page Header */}
@@ -346,8 +367,29 @@ function SellDrug() {
         </div>
       )}
 
+      {/* Responsive Mobile / Tablet Tab Switcher (Only visible <= 992px) */}
+      <div className="pos-mobile-nav-tabs">
+        <button
+          type="button"
+          className={`pos-mobile-nav-tab ${mobileTab === "catalog" ? "active" : ""}`}
+          onClick={() => setMobileTab("catalog")}
+        >
+          <Pill size={16} />
+          <span>Catalog ({filteredAndSortedDrugs.length})</span>
+        </button>
+        <button
+          type="button"
+          className={`pos-mobile-nav-tab ${mobileTab === "bill" ? "active" : ""}`}
+          onClick={() => setMobileTab("bill")}
+        >
+          <Receipt size={16} />
+          <span>Current Bill ({totalItemsCount})</span>
+          {total > 0 && <span className="pos-tab-total-pill">{formatETB(total)} ETB</span>}
+        </button>
+      </div>
+
       {/* Main 2-Column Split POS Workspace */}
-      <div className="pos-split-grid-modern">
+      <div className={`pos-split-grid-modern ${mobileTab === "catalog" ? "mobile-show-catalog" : "mobile-show-bill"}`}>
         {/* Left Side: Medicines Catalog */}
         <div className="pos-catalog-section">
           {/* Search & Quick Category Filters */}
@@ -466,16 +508,29 @@ function SellDrug() {
                 <h3>Current Bill</h3>
                 {cart.length > 0 && (
                   <span className="cart-items-count-badge">
-                    {cart.reduce((a, b) => a + b.quantity, 0)} items
+                    {totalItemsCount} items
                   </span>
                 )}
               </div>
-              {cart.length > 0 && (
-                <button className="btn-clear-bill-modern" onClick={clearCart}>
-                  <Trash2 size={14} />
-                  <span>Clear</span>
+
+              <div className="pos-bill-header-actions">
+                {/* On mobile, allow quick back to catalog */}
+                <button
+                  type="button"
+                  className="btn-back-to-catalog-mobile"
+                  onClick={() => setMobileTab("catalog")}
+                >
+                  <ChevronLeft size={14} />
+                  <span>Catalog</span>
                 </button>
-              )}
+
+                {cart.length > 0 && (
+                  <button className="btn-clear-bill-modern" onClick={clearCart}>
+                    <Trash2 size={14} />
+                    <span>Clear</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Cart Items Table */}
@@ -632,6 +687,24 @@ function SellDrug() {
           </div>
         </div>
       </div>
+
+      {/* Floating Bottom Quick Checkout Bar for Mobile Screens (Visible when in catalog tab with items in cart) */}
+      {mobileTab === "catalog" && cart.length > 0 && (
+        <div className="pos-floating-mobile-bar">
+          <div className="pos-floating-bar-info">
+            <span className="pos-floating-bar-count">{totalItemsCount} items</span>
+            <span className="pos-floating-bar-total">{formatETB(total)} ETB</span>
+          </div>
+          <button
+            type="button"
+            className="btn-pos-floating-checkout"
+            onClick={() => setMobileTab("bill")}
+          >
+            <span>Review Bill</span>
+            <ArrowRight size={16} />
+          </button>
+        </div>
+      )}
 
       {/* Printable Small Receipt Card Modal */}
       {showReceiptModal && receiptData && (

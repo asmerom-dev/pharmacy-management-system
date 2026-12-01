@@ -26,11 +26,13 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(3);
   const dropdownRef = useRef(null);
   const profileDropdownRef = useRef(null);
   const searchInputRef = useRef(null);
+  const mobileSearchInputRef = useRef(null);
   const navigate = useNavigate();
   const { settings, toggleTheme } = useSettings();
   const { user, logout } = useAuth();
@@ -53,7 +55,6 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
   useEffect(() => {
     const updateDate = () => {
       const now = new Date();
-      // Formats e.g.: "Fri, Nov 28, 2026"
       const options = {
         weekday: "short",
         month: "short",
@@ -73,7 +74,10 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        if (searchInputRef.current) {
+        if (window.innerWidth <= 768) {
+          setMobileSearchOpen(true);
+          setTimeout(() => mobileSearchInputRef.current?.focus(), 50);
+        } else if (searchInputRef.current) {
           searchInputRef.current.focus();
         }
       }
@@ -119,7 +123,7 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
           });
         });
 
-        // 3. Fallback alerts if inventory has 0 warnings so bell has notifications to show
+        // 3. Fallback alert if inventory is completely clean
         if (list.length === 0) {
           list.push({
             id: "sys-ready",
@@ -161,6 +165,7 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
     e.preventDefault();
     if (searchTerm.trim()) {
       navigate(`/drugs?search=${encodeURIComponent(searchTerm.trim())}`);
+      setMobileSearchOpen(false);
     }
   };
 
@@ -209,7 +214,7 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
         {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
       </button>
 
-      {/* Modern Search Bar with Ctrl+K shortcut badge */}
+      {/* Modern Search Bar with Ctrl+K shortcut badge (Desktop / Tablet) */}
       <form className="top-search-bar-modern" onSubmit={handleSearchSubmit}>
         <Search size={18} className="search-icon-modern" />
         <input
@@ -224,8 +229,47 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
         </div>
       </form>
 
+      {/* Expandable Mobile Search Overlay (Mobile screens <= 768px) */}
+      {mobileSearchOpen && (
+        <div className="mobile-search-expanded-bar">
+          <form className="mobile-search-form" onSubmit={handleSearchSubmit}>
+            <Search size={18} className="mobile-search-form-icon" />
+            <input
+              ref={mobileSearchInputRef}
+              type="text"
+              autoFocus
+              placeholder="Search medicines..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+            <button
+              type="button"
+              className="btn-close-mobile-search"
+              onClick={() => setMobileSearchOpen(false)}
+            >
+              <X size={18} />
+            </button>
+          </form>
+        </div>
+      )}
+
       {/* Header Right Actions */}
       <div className="top-header-right">
+        {/* Mobile Search Trigger Icon Button */}
+        <button
+          type="button"
+          className="header-icon-pill-btn mobile-search-trigger-btn"
+          onClick={() => {
+            setMobileSearchOpen(!mobileSearchOpen);
+            if (!mobileSearchOpen) {
+              setTimeout(() => mobileSearchInputRef.current?.focus(), 60);
+            }
+          }}
+          title="Search medicines"
+        >
+          <Search size={18} />
+        </button>
+
         {/* Theme Toggle Button */}
         <button
           className="header-icon-pill-btn header-theme-toggle"
@@ -340,14 +384,14 @@ function Header({ onToggleMobileMenu, mobileMenuOpen }) {
           )}
         </div>
 
-        {/* Date Dropdown Chip (Matching reference: Fri, Nov 28, 2026 ∨) */}
+        {/* Date Dropdown Chip (Fri, Nov 28, 2026 ∨) */}
         <div className="header-date-chip-modern" title="Current Pharmacy Date">
           <Calendar size={15} className="date-chip-icon" />
           <span className="date-chip-text">{currentDateFormatted || "Today"}</span>
           <ChevronDown size={14} className="date-chip-chevron" />
         </div>
 
-        {/* User Profile Pill Dropdown (Matching reference: Asmerom Teklay, Admin) */}
+        {/* User Profile Pill Dropdown (Asmerom Teklay, Admin) */}
         <div className="header-user-profile-wrapper" ref={profileDropdownRef}>
           <button
             className="header-user-profile-pill"

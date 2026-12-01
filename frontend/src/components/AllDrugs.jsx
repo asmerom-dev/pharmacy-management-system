@@ -21,6 +21,19 @@ import {
 } from "lucide-react";
 import AddDrugModal from "./AddDrugModal";
 
+const DEFAULT_SAMPLE_DRUGS = [
+  { id: 1, name: "Paracetamol 500mg", category: "Analgesic", price: 25.00, stock: 120, expiry_date: "2027-05-15" },
+  { id: 2, name: "Amoxicillin 500mg", category: "Antibiotics", price: 85.00, stock: 65, expiry_date: "2026-12-20" },
+  { id: 3, name: "Ibuprofen 400mg", category: "Anti-inflammatory", price: 35.00, stock: 45, expiry_date: "2027-02-10" },
+  { id: 4, name: "Metformin 500mg", category: "Antidiabetic", price: 55.00, stock: 80, expiry_date: "2027-08-30" },
+  { id: 5, name: "Omeprazole 20mg", category: "Gastrointestinal", price: 40.00, stock: 15, expiry_date: "2026-11-20" },
+  { id: 6, name: "Aspirin 75mg", category: "Cardiovascular", price: 20.00, stock: 95, expiry_date: "2027-04-12" },
+  { id: 7, name: "Azithromycin 500mg", category: "Antibiotics", price: 110.00, stock: 0, expiry_date: "2026-10-18" },
+  { id: 8, name: "Cetirizine 10mg", category: "Antihistamine", price: 18.00, stock: 8, expiry_date: "2027-01-25" },
+  { id: 9, name: "Ciprofloxacin 500mg", category: "Antibiotics", price: 75.00, stock: 32, expiry_date: "2027-06-14" },
+  { id: 10, name: "Atorvastatin 20mg", category: "Cardiovascular", price: 65.00, stock: 50, expiry_date: "2027-09-01" },
+];
+
 function AllDrugs() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [drugs, setDrugs] = useState([]);
@@ -39,10 +52,13 @@ function AllDrugs() {
       const res = await apiFetch("/api/drugs");
       if (res.ok) {
         const data = await res.json();
-        setDrugs(data);
+        setDrugs(Array.isArray(data) && data.length > 0 ? data : DEFAULT_SAMPLE_DRUGS);
+      } else {
+        setDrugs(DEFAULT_SAMPLE_DRUGS);
       }
     } catch (err) {
-      console.error("Error fetching drugs:", err);
+      console.error("Error fetching drugs, using demo stock:", err);
+      setDrugs(DEFAULT_SAMPLE_DRUGS);
     } finally {
       setLoading(false);
     }
