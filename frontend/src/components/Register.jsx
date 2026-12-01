@@ -116,14 +116,6 @@ export default function Register() {
 
         {/* Register Card */}
         <div className="eyerus-card-outer">
-          <div className="eyerus-pills-accent-wrap">
-            <img
-              src="/pills-accent.png"
-              alt="Medicine Bottle & Pills"
-              className="eyerus-pills-accent-img"
-            />
-          </div>
-
           <div className="eyerus-card-inner">
             {error && (
               <div className="eyerus-error-banner">

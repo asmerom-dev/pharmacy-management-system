@@ -74,17 +74,8 @@ function Login() {
           </div>
         </div>
 
-        {/* Login Card with 3D Pills Accent on Top */}
+        {/* Login Card */}
         <div className="eyerus-card-outer">
-          {/* 3D Medicine Bottle & Pills Accent sitting on top edge */}
-          <div className="eyerus-pills-accent-wrap">
-            <img
-              src="/pills-accent.png"
-              alt="Medicine Bottle & Pills"
-              className="eyerus-pills-accent-img"
-            />
-          </div>
-
           <div className="eyerus-card-inner">
             {/* Error Alert */}
             {error && (
